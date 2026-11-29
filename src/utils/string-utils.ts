@@ -14,6 +14,16 @@ export const reverseString = (input: string): string => {
   return reversed;
 };
 
+/**
+ * Make the first character of a string upper case and leave the rest alone.
+ * @param input - The string to capitalise.
+ * @returns The string with an upper-case first character.
+ * @example
+ * capitalise('first part'); // => 'First part'
+ */
+export const capitalise = (input: string): string =>
+  input.charAt(0).toUpperCase() + input.slice(1);
+
 type ParseLinesOptions = {
   /**
    * `true` (the default) removes the whitespace at both ends of every line.

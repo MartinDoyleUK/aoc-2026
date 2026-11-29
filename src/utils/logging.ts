@@ -1,8 +1,8 @@
 import chalk from 'chalk';
-import _ from 'lodash';
 import numberToWords from 'number-to-words';
 
 import { formatNum, timeSinceStarted } from './formatters.js';
+import { capitalise } from './string-utils.js';
 
 type LogAnswerFunction = (args: {
   answer: unknown;
@@ -68,7 +68,7 @@ export const logAnswer: LogAnswerFunction = ({
   taskStartedAt,
 }) => {
   const timeTaken = timeSinceStarted(taskStartedAt);
-  const partText = `${_.capitalize(numberToWords.toWordsOrdinal(partNum))} part took ${timeTaken}`;
+  const partText = `${capitalise(numberToWords.toWordsOrdinal(partNum))} part took ${timeTaken}`;
   let answerText: string;
   if (typeof answer === 'number' || typeof answer === 'bigint') {
     const formatted = formatNum(answer);

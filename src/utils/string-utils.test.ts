@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseLines, reverseString } from './string-utils.js';
+import { capitalise, parseLines, reverseString } from './string-utils.js';
 
 describe('reverseString()', () => {
   it('should reverse a simple string', () => {
@@ -21,6 +21,17 @@ describe('reverseString()', () => {
 
   it('should handle palindrome', () => {
     expect(reverseString('racecar')).toBe('racecar');
+  });
+});
+
+describe('capitalise()', () => {
+  it('should make only the first character upper case', () => {
+    expect(capitalise('first part')).toBe('First part');
+    expect(capitalise('Already')).toBe('Already');
+  });
+
+  it('should return an empty string unchanged', () => {
+    expect(capitalise('')).toBe('');
   });
 });
 
