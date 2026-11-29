@@ -183,6 +183,19 @@ describe('Grid', () => {
       expect(values).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     });
 
+    it('should iterate in row-major order whatever order cells were set in', () => {
+      const sparse = new Grid<string>([['a']]);
+      sparse.set(new Point({ col: 1, row: 2 }), 'e');
+      sparse.set(new Point({ col: 2, row: 0 }), 'c');
+      sparse.set(new Point({ col: 0, row: 2 }), 'd');
+      sparse.set(new Point({ col: 1, row: 0 }), 'b');
+
+      const visited = [...sparse].map(
+        ({ point, value }) => `${point.toString()}=${value}`,
+      );
+      expect(visited).toEqual(['0,0=a', '0,1=b', '0,2=c', '2,0=d', '2,1=e']);
+    });
+
     it('should provide point, row, and col in iteration', () => {
       const iterator = grid[Symbol.iterator]();
       const first = iterator.next().value;
@@ -572,6 +585,15 @@ describe('set()', () => {
     const point = new Point({ col: 1, row: 1 });
     expect(() => grid.set(point, 42, true)).not.toThrow();
     expect(grid.at(point)).toBe(42);
+  });
+
+  it('should refuse a point with a negative coordinate', () => {
+    expect(() => grid.set(new Point({ col: 0, row: -1 }), 9)).toThrow(
+      RangeError,
+    );
+    expect(() => grid.set(new Point({ col: -1, row: 0 }), 9)).toThrow(
+      'has a negative coordinate',
+    );
   });
 
   it('should expand bounds when strictBounds is false (default)', () => {

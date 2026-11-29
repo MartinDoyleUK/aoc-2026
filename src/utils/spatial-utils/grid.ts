@@ -203,9 +203,16 @@ export class Grid<
    * @param point - The point to set.
    * @param value - The value to store at that point.
    * @param strictBounds - If `true`, throw an error when the point is out of bounds (default: `false`).
+   * @throws RangeError if the point has a negative row or column: the grid starts at `0,0` and only grows down and to the right.
    * @throws Error if `strictBounds` is `true` and the point is outside the grid bounds.
    */
   public set(point: Point, value: TGridData, strictBounds = false): void {
+    if (point.row < 0 || point.col < 0) {
+      throw new RangeError(
+        `Point ${point.toString()} has a negative coordinate; a grid starts at 0,0`,
+      );
+    }
+
     if (strictBounds && !this.boundsContain(point)) {
       throw new Error(
         `Point ${point.toString()} is out of bounds (grid is ${this.#numRows}x${this.#numCols})`,
@@ -227,16 +234,32 @@ export class Grid<
   }
 
   /**
-   * Iterate over the populated cells in row-major order.
+   * Iterate over the populated cells in row-major order: top row first, and
+   * left to right within a row, whatever order the cells were added in.
    * @example
    * for (const { point, value } of grid) {
    *   // ...
    * }
    */
   *[Symbol.iterator]() {
-    for (const row of this.#data.keys()) {
-      for (const [col, value] of this.#data.get(row)!.entries()) {
-        yield { col, point: new Point({ col, row }), row, value };
+    // Walk the coordinates in order and yield the cells that hold a value.
+    // Walking the maps themselves would give insertion order, which stops
+    // being row-major as soon as set() adds a cell out of sequence.
+    for (let row = 0; row < this.#numRows; row++) {
+      const rowMap = this.#data.get(row);
+      if (rowMap === undefined) {
+        continue;
+      }
+
+      for (let col = 0; col < this.#numCols; col++) {
+        if (rowMap.has(col)) {
+          yield {
+            col,
+            point: new Point({ col, row }),
+            row,
+            value: rowMap.get(col) as TGridData,
+          };
+        }
       }
     }
   }
