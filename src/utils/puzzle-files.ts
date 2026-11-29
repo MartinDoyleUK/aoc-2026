@@ -101,3 +101,33 @@ export const selectPuzzleFiles = (
 
   return requested;
 };
+
+/**
+ * Work out which day a new puzzle file should be for.
+ * @param filenames - The names in the puzzles folder, in any order.
+ * @param requestedDay - The day asked for, if one was named.
+ * @returns The day as two digits, e.g. `"04"`: the day asked for, or the day after the latest puzzle there is, or `"01"` when there are none.
+ * @throws Error when the day asked for is not a whole number from 1 to 99, or already has a puzzle file.
+ * @example
+ * getNewDay(['TEMPLATE.ts', '01.ts', '02.ts']); // => '03'
+ * getNewDay(['TEMPLATE.ts', '01.ts'], 5); // => '05'
+ */
+export const getNewDay = (
+  filenames: readonly string[],
+  requestedDay?: number,
+): string => {
+  const existingDays = selectPuzzleFiles(filenames, 'all').map(({ day }) =>
+    Number(day),
+  );
+
+  const newDay = requestedDay ?? Math.max(0, ...existingDays) + 1;
+  if (!Number.isSafeInteger(newDay) || newDay < 1 || newDay > 99) {
+    throw new Error(`Day must be a whole number from 1 to 99 (was ${newDay})`);
+  }
+
+  if (existingDays.includes(newDay)) {
+    throw new Error(`Day ${newDay} already has a puzzle file`);
+  }
+
+  return String(newDay).padStart(2, '0');
+};

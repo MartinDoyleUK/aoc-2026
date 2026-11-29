@@ -34,6 +34,7 @@
     "sub:pull": "git submodule update --remote --merge",
     "=============== RUNNING ===============": "",
     "dev": "node --watch --watch-path=src --watch-path=inputs src/index.ts",
+    "new-day": "node src/new-day.ts",
     "solve": "node src/index.ts",
     "start": "node src/index.ts all"
   },

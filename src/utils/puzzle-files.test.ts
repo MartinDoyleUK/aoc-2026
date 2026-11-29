@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  getNewDay,
   parseWhichPuzzles,
   PUZZLE_FILE_REGEX,
   selectPuzzleFiles,
@@ -96,5 +97,34 @@ describe('selectPuzzleFiles()', () => {
   it('should return nothing when the folder holds no puzzles', () => {
     expect(selectPuzzleFiles(['TEMPLATE.js'], 'all')).toEqual([]);
     expect(selectPuzzleFiles(['TEMPLATE.js'], 'latest')).toEqual([]);
+  });
+});
+
+describe('getNewDay()', () => {
+  it('should start at day 1 when there are no puzzles yet', () => {
+    expect(getNewDay(['TEMPLATE.ts'])).toBe('01');
+  });
+
+  it('should follow the latest puzzle, not fill a gap', () => {
+    expect(getNewDay(['TEMPLATE.ts', '01.ts', '02.ts'])).toBe('03');
+    expect(getNewDay(['01.ts', '09.ts'])).toBe('10');
+  });
+
+  it('should use the day asked for when one is named', () => {
+    expect(getNewDay(['01.ts', '09.ts'], 5)).toBe('05');
+    expect(getNewDay([], 12)).toBe('12');
+  });
+
+  it('should refuse a day that already has a puzzle file', () => {
+    expect(() => getNewDay(['01.ts', '02.ts'], 2)).toThrow(
+      'Day 2 already has a puzzle file',
+    );
+  });
+
+  it('should refuse a day that is not a whole number from 1 to 99', () => {
+    expect(() => getNewDay([], 0)).toThrow('Day must be a whole number');
+    expect(() => getNewDay([], 2.5)).toThrow('Day must be a whole number');
+    expect(() => getNewDay([], 100)).toThrow('Day must be a whole number');
+    expect(() => getNewDay(['99.ts'])).toThrow('Day must be a whole number');
   });
 });

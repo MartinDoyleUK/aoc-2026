@@ -1,13 +1,21 @@
 # Advent of Code 2026
 
-This repo is to store my [Advent of Code](https://adventofcode.com/) submissions for 2026. It is optimised to run TypeScript code, and has been setup to provide a live-reloading tester against expected results for each day.
+This repo is to store my [Advent of Code](https://adventofcode.com/) submissions for 2026. It is written in TypeScript, which Node runs directly with no build step, and has been setup to provide a live-reloading tester against expected results for each day.
 
 ## Setup
 
-You will need [pnpm](https://pnpm.io/) to run this properly. Just use `npm i -g pnpm` to get setup with it. Then simply go to the project folder and run `pnpm i` to install the dependencies.
+You will need Node 26 (the version is in `.node-version`, which [fnm](https://github.com/Schniz/fnm) and similar tools pick up) and [pnpm](https://pnpm.io/) 12. Just use `npm i -g pnpm` to get setup with it. Then clone with the inputs and install the dependencies:
+
+```bash
+git clone --recurse-submodules git@github.com:MartinDoyleUK/aoc-2026.git
+cd aoc-2026
+pnpm i
+```
+
+If you cloned without `--recurse-submodules`, run `pnpm sub:init` to fetch the inputs.
 
 > [!IMPORTANT]
-> You **MUST** setup your own `inputs` folder in the root directory. In this repository it's been setup as a submodule to a private repository (Advent of Code do not want people sharing inputs), which you could do as well, but instead of a submodule you may prefer just a local folder and to update the `.gitignore` file to exclude it being committed.
+> The `inputs` folder is a submodule pointing at a private repository, because Advent of Code do not want people sharing inputs. If you are not me you will not be able to fetch it: set up your own `inputs` folder in the root directory instead, either as your own private submodule or as a local folder excluded in `.gitignore`.
 >
 > In the `inputs` folder, there should be a folder for each day and also a `TEMPLATE` folder to clone every day.
 >
@@ -22,30 +30,40 @@ You will need [pnpm](https://pnpm.io/) to run this properly. Just use `npm i -g 
 >      └─ test-data-02.txt
 > ```
 
+## Starting a new day
+
+`pnpm new-day` sets up the next day: it copies `src/puzzles/TEMPLATE.ts` to `src/puzzles/<NN>.ts` and `inputs/TEMPLATE/` to `inputs/<NN>/`, ready for the puzzle input and the examples to be pasted in. `pnpm new-day <number>` sets up a specific day. It never overwrites a day that is already there.
+
 ## Running
 
-To run the whole project, just run `pnpm start`, which will do a clean build and then run all of the days' tasks.
-
-Alternatively, once the project has been built (or is being watched and built via `pnpm watch`), then you can run `pnpm solve all` to run all of the puzzles; `pnpm solve latest` to run the latest puzzle; or `pnpm solve <number>` to solve a specific day, e.g. `pnpm solve 10` will run day 10's puzzle.
-
-> [!NOTE]
-> The default if you just run `pnpm solve` is to run the latest puzzle.
+`pnpm solve` runs the latest puzzle; `pnpm solve <number>` runs a specific day, e.g. `pnpm solve 10` will run day 10's puzzle; and `pnpm solve all` (or `pnpm start`) runs all of the days' tasks.
 
 ## Developing
 
-When developing, you should run two tasks; one to watch the `src/` folder and to rebuild it when required, and a second to run the puzzles when the contents of the `dist/` folder changes.
+One task does it all: it runs the latest puzzle, then runs it again whenever anything in `src/` or `inputs/` changes.
 
 ```bash
-# Watch the src/ folder and automatically rebuild
-pnpm watch
-```
-
-```bash
-# Watch the dist/ folder and automatically re-run the latest puzzle
+# Watch src/ and inputs/ and automatically re-run the latest puzzle
 pnpm dev
 ```
 
 If you want to live-run a specific puzzle then you can run `pnpm dev <number>`, e.g. to live-run day 3's puzzle you would run `pnpm dev 3`.
 
 > [!TIP]
-> I run the first "watch" task in _iTerm_ and then run the main "dev" task in a terminal within VSCode, so I can see the live results as I type.
+> I run the "dev" task in a terminal within VSCode, so I can see the live results as I type.
+
+## Checking
+
+```bash
+pnpm lint            # Oxlint, the TypeScript type check, and an Oxfmt formatting check
+pnpm lint:fix        # fix what Oxlint can, format everything with Oxfmt, then type check
+pnpm format          # format everything with Oxfmt
+pnpm test            # unit tests for src/utils/ (Vitest)
+pnpm test:coverage   # the same, held to 100% coverage
+```
+
+For lint errors and formatting as you type, install the [Oxc extension](https://marketplace.visualstudio.com/items?itemName=oxc.oxc-vscode) for VSCode. The settings in `.vscode/` make it format and fix on save.
+
+## Committing
+
+`pnpm commit "<message>"` fixes what lint can, runs the tests with coverage, then commits and pushes the `inputs` submodule followed by this repository, both straight to `main`.
