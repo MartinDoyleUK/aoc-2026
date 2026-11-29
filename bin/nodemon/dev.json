@@ -2,7 +2,7 @@
   "events": {
     "start": "printf '\\e[2J\\e[3J\\e[H'"
   },
-  "exec": "node --experimental-specifier-resolution=node --no-warnings dist/index.js latest",
+  "exec": "node --no-warnings dist/index.js",
   "ext": "js,json,txt",
   "restartable": "rs",
   "verbose": false,

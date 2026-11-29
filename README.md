@@ -25,7 +25,7 @@ You will need [pnpm](https://pnpm.io/) to run this properly. Just use `npm i -g 
 
 To run the whole project, just run `pnpm start`, which will do a clean build and then run all of the days' tasks.
 
-Alternatively, once the project has been built (or is being watched and built via `pnpm watch`), then you can run `pnpm solve all` to run all of the puzzles; `pnpm solve latest` to run the latest puzzle; or `pnpm solve <number>` to solve a specific puzzle, e.g. `pnpm solve 10` will run the 10th day's puzzle.
+Alternatively, once the project has been built (or is being watched and built via `pnpm watch`), then you can run `pnpm solve all` to run all of the puzzles; `pnpm solve latest` to run the latest puzzle; or `pnpm solve <number>` to solve a specific day, e.g. `pnpm solve 10` will run day 10's puzzle.
 
 > [!NOTE]
 > The default if you just run `pnpm solve` is to run the latest puzzle.
@@ -44,7 +44,7 @@ pnpm watch
 pnpm dev
 ```
 
-If you want to live-run a specific puzzle then you can run `pnpm dev -- <number>`, e.g. to live-run puzzle #3 you would run `pnpm dev -- 3`.
+If you want to live-run a specific puzzle then you can run `pnpm dev <number>`, e.g. to live-run day 3's puzzle you would run `pnpm dev 3`.
 
 > [!TIP]
 > I run the first "watch" task in _iTerm_ and then run the main "dev" task in a terminal within VSCode, so I can see the live results as I type.
