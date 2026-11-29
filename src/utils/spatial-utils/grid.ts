@@ -28,6 +28,17 @@ type StandardTraversalContext = {
   globalVisited: Set<string>;
 };
 
+/**
+ * One entry in the traversal's to-do list. A step records only where it came
+ * from, so the full path is rebuilt on demand by following `cameFrom` back to
+ * the start, and nothing is copied when a step is queued.
+ */
+type TraversalStep<TGridData> = {
+  cameFrom: TraversalStep<TGridData> | undefined;
+  key: string;
+  pointAndValue: PointAndValue<TGridData>;
+};
+
 type VisitInfo<TGridData> = {
   path: PointAndValue<TGridData>[];
   thisPathVisited: Set<string>;
@@ -317,11 +328,64 @@ export class Grid<
       ...standardContext,
     };
 
-    const visit = (visitInfo: VisitInfo<TGridData>): VisitResult => {
-      const visitResult = onVisit({
-        ...context,
-        ...visitInfo,
-      });
+    // The steps that led to a step, oldest first, not including the step itself
+    const getPathTo = (
+      step: TraversalStep<TGridData>,
+    ): PointAndValue<TGridData>[] => {
+      const path: PointAndValue<TGridData>[] = [];
+      for (
+        let previous = step.cameFrom;
+        previous !== undefined;
+        previous = previous.cameFrom
+      ) {
+        path.push(previous.pointAndValue);
+      }
+
+      return path.toReversed();
+    };
+
+    // Whether a point is the step itself or anywhere on the path that led to it
+    const isOnPathTo = (
+      step: TraversalStep<TGridData>,
+      key: string,
+    ): boolean => {
+      for (
+        let current: TraversalStep<TGridData> | undefined = step;
+        current !== undefined;
+        current = current.cameFrom
+      ) {
+        if (current.key === key) {
+          return true;
+        }
+      }
+
+      return false;
+    };
+
+    const visit = (step: TraversalStep<TGridData>): VisitResult => {
+      // The path and its set are only worked out if the callback asks for them
+      let path: PointAndValue<TGridData>[] | undefined;
+      const visitInfo: VisitInfo<TGridData> = {
+        get path() {
+          path ??= getPathTo(step);
+          return path;
+        },
+        get thisPathVisited() {
+          return new Set(
+            this.path.map((pathStep) => pathStep.point.toString()),
+          );
+        },
+        thisPointAndValue: step.pointAndValue,
+      };
+
+      const visitResult = onVisit(
+        Object.defineProperties(
+          { ...context },
+          Object.getOwnPropertyDescriptors(visitInfo),
+        ) as StandardTraversalContext &
+          TTraversalContext &
+          VisitInfo<TGridData>,
+      );
 
       if (debug) {
         console.log(
@@ -332,64 +396,66 @@ export class Grid<
       return visitResult;
     };
 
-    const startValue = this.at(startAt);
-    const toVisit: VisitInfo<TGridData>[] = [];
+    const toVisit: TraversalStep<TGridData>[] = [];
     if (!skipEmpty || this.exists(startAt)) {
       toVisit.push({
-        path: [],
-        thisPathVisited: new Set(),
-        thisPointAndValue: { point: startAt, value: startValue },
+        cameFrom: undefined,
+        key: startAt.toString(),
+        pointAndValue: { point: startAt, value: this.at(startAt) },
       });
     }
 
-    const getNextPoint =
-      traversalType === 'bfs' ? () => toVisit.shift() : () => toVisit.pop();
+    // Breadth-first takes the oldest step, depth-first the newest. Taking the
+    // oldest by moving an index along the array costs nothing; `shift()` would
+    // move every remaining step down one place each time.
+    let nextIndex = 0;
+    const takeNextStep =
+      traversalType === 'bfs'
+        ? () => toVisit[nextIndex++]
+        : () => toVisit.pop();
 
-    let thisVisit: undefined | VisitInfo<TGridData>;
-    while ((thisVisit = getNextPoint()) !== undefined) {
-      const {
-        thisPathVisited,
-        thisPointAndValue: { point },
-      } = thisVisit;
-      const canVisit = multipath
-        ? !thisPathVisited.has(point.toString())
-        : !globalVisited.has(point.toString());
-      if (canVisit) {
-        globalVisited.add(point.toString());
-        const { abort, visitNeighbours } = visit(thisVisit);
-        if (abort) {
-          break;
-        } else if (visitNeighbours) {
-          thisPathVisited.add(point.toString());
-          for (const nextDir of directions) {
-            const { path } = thisVisit;
-            const nextNeighbour = point.applyVector(nextDir);
-            const nextNeighbourValue = this.at(nextNeighbour);
-            if (skipEmpty && !this.exists(nextNeighbour)) {
-              continue;
-            }
+    let thisStep: TraversalStep<TGridData> | undefined;
+    while ((thisStep = takeNextStep()) !== undefined) {
+      // Without multipath a point is visited once, however many routes reach it
+      if (!multipath && globalVisited.has(thisStep.key)) {
+        continue;
+      }
 
-            const newPath = [
-              ...path,
-              {
-                point: thisVisit.thisPointAndValue.point,
-                value: thisVisit.thisPointAndValue.value,
-              },
-            ];
-            if (
-              !thisPathVisited.has(nextNeighbour.toString()) &&
-              this.boundsContain(nextNeighbour)
-            ) {
-              toVisit.push({
-                path: newPath,
-                thisPathVisited: new Set(thisPathVisited),
-                thisPointAndValue: {
-                  point: nextNeighbour,
-                  value: nextNeighbourValue,
-                },
-              });
-            }
-          }
+      globalVisited.add(thisStep.key);
+      const { abort, visitNeighbours } = visit(thisStep);
+      if (abort) {
+        break;
+      }
+
+      if (!visitNeighbours) {
+        continue;
+      }
+
+      for (const nextDir of directions) {
+        const nextNeighbour = thisStep.pointAndValue.point.applyVector(nextDir);
+        if (skipEmpty && !this.exists(nextNeighbour)) {
+          continue;
+        }
+
+        if (!this.boundsContain(nextNeighbour)) {
+          continue;
+        }
+
+        // With multipath a route may not cross itself. Without it, a point
+        // already visited would only be skipped later, so do not queue it.
+        const key = nextNeighbour.toString();
+        const alreadySeen = multipath
+          ? isOnPathTo(thisStep, key)
+          : globalVisited.has(key);
+        if (!alreadySeen) {
+          toVisit.push({
+            cameFrom: thisStep,
+            key,
+            pointAndValue: {
+              point: nextNeighbour,
+              value: this.at(nextNeighbour),
+            },
+          });
         }
       }
     }

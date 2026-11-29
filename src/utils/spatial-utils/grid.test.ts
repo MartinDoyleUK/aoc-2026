@@ -305,6 +305,84 @@ describe('Grid', () => {
       expect(pathLength).toBeGreaterThan(0);
     });
 
+    it('should report the route taken to each point, start first', () => {
+      const routes = new Map<string, string[]>();
+      grid.traverse(new Point({ col: 0, row: 0 }), 'bfs', {
+        multipath: false,
+        onVisit: ({ path, thisPointAndValue }) => {
+          routes.set(
+            thisPointAndValue.point.toString(),
+            path.map(({ point }) => point.toString()),
+          );
+          return { abort: false, visitNeighbours: true };
+        },
+      });
+
+      expect(routes.get('0,0')).toEqual([]);
+      expect(routes.get('0,1')).toEqual(['0,0']);
+      expect(routes.get('1,1')).toEqual(['0,0', '0,1']);
+      expect(routes.get('2,2')).toEqual(['0,0', '0,1', '0,2', '1,2']);
+    });
+
+    it('should report the same points in thisPathVisited as in path', () => {
+      grid.traverse(new Point({ col: 0, row: 0 }), 'dfs', {
+        multipath: false,
+        onVisit: ({ path, thisPathVisited }) => {
+          expect([...thisPathVisited]).toEqual(
+            path.map(({ point }) => point.toString()),
+          );
+          return { abort: false, visitNeighbours: true };
+        },
+      });
+    });
+
+    it('should never let a multipath route cross itself', () => {
+      let routesSeen = 0;
+      grid.traverse(new Point({ col: 0, row: 0 }), 'dfs', {
+        multipath: true,
+        onVisit: ({ path, thisPointAndValue }) => {
+          routesSeen++;
+          const route = [
+            ...path.map(({ point }) => point.toString()),
+            thisPointAndValue.point.toString(),
+          ];
+          expect(new Set(route).size).toBe(route.length);
+          return { abort: false, visitNeighbours: true };
+        },
+      });
+
+      // Far more routes than the nine points: each point is reached many ways
+      expect(routesSeen).toBeGreaterThan(9);
+    });
+
+    it.each(['bfs', 'dfs'] as const)(
+      'should visit every cell of a large open grid once (%s)',
+      (traversalType) => {
+        const size = 150;
+        const largeGrid = new Grid<number>(
+          Array.from({ length: size }, () =>
+            Array.from({ length: size }, () => 0),
+          ),
+        );
+
+        let visits = 0;
+        const context = largeGrid.traverse(
+          new Point({ col: 0, row: 0 }),
+          traversalType,
+          {
+            multipath: false,
+            onVisit: () => {
+              visits++;
+              return { abort: false, visitNeighbours: true };
+            },
+          },
+        );
+
+        expect(visits).toBe(size * size);
+        expect(context.globalVisited.size).toBe(size * size);
+      },
+    );
+
     it('should track global visited in context', () => {
       const context = grid.traverse(new Point({ col: 0, row: 0 }), 'bfs', {
         multipath: false,
