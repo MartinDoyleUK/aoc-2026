@@ -30,7 +30,7 @@ describe('Vector', () => {
     });
 
     it('should throw error for Symbol without description', () => {
-      // eslint-disable-next-line symbol-description
+      // oxlint-disable-next-line symbol-description
       const symbol = Symbol();
       expect(() => new Vector(symbol)).toThrow(
         'Supplied Symbol has no description',

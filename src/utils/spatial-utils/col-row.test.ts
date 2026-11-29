@@ -46,7 +46,7 @@ describe('parseColRow()', () => {
   });
 
   it('should reject a symbol without a description', () => {
-    // eslint-disable-next-line symbol-description
+    // oxlint-disable-next-line symbol-description
     expect(() => parseColRow(Symbol(), 'Point')).toThrow(SyntaxError);
   });
 });

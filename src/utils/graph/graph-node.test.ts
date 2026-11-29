@@ -198,7 +198,7 @@ describe('GraphNode', () => {
 
       a.addChild(b);
       // Manually create a cycle (this would be bad in practice)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // oxlint-disable-next-line typescript/no-explicit-any
       (b as any)._children.push(a);
 
       const paths = a.getChildPaths();
@@ -209,7 +209,7 @@ describe('GraphNode', () => {
     it('should handle self-loops', () => {
       const a = new GraphNode('A');
       // Manually create a self-loop (this would be bad in practice)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // oxlint-disable-next-line typescript/no-explicit-any
       (a as any)._children.push(a);
 
       const paths = a.getChildPaths();

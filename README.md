@@ -12,6 +12,7 @@ You will need [pnpm](https://pnpm.io/) to run this properly. Just use `npm i -g 
 > In the `inputs` folder, there should be a folder for each day and also a `TEMPLATE` folder to clone every day.
 >
 > Here's an example subfolder structure:
+>
 > ```
 > <rootDir>
 >  └─ inputs

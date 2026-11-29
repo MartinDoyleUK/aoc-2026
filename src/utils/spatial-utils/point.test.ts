@@ -31,7 +31,7 @@ describe('Point', () => {
     });
 
     it('should throw error for Symbol without description', () => {
-      // eslint-disable-next-line symbol-description
+      // oxlint-disable-next-line symbol-description
       const symbol = Symbol();
       expect(() => new Point(symbol)).toThrow(
         'Supplied Symbol has no description',

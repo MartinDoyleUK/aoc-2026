@@ -1,5 +1,3 @@
-/* eslint-disable canonical/id-match */
-
 /**
  * Represents a node in a directed acyclic graph (DAG).
  * Each node can have multiple parents and multiple children.

@@ -6,8 +6,5 @@
   "ext": "js,json,txt",
   "restartable": "rs",
   "verbose": false,
-  "watch": [
-    "dist/",
-    "inputs/"
-  ]
+  "watch": ["dist/", "inputs/"]
 }

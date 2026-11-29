@@ -47,7 +47,9 @@ const run = async () => {
   logComplete(beforeAll);
 };
 
-run().catch((error) => {
-  logError('Error running program', error);
+try {
+  await run();
+} catch (error) {
+  logError('Error running program', error as Error);
   process.exitCode = 1;
-});
+}

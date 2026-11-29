@@ -60,7 +60,7 @@ describe('memoize()', () => {
     const fn = (args: { x: number }) => args.x * 2;
     const memoized = memoize(fn, { countExecutions: false });
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     expect((memoized as any).getCounts).toBeUndefined();
   });
 
@@ -92,7 +92,6 @@ describe('memoize()', () => {
   });
 
   it('should handle undefined arguments', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const fn = (_args: undefined) => 'result';
     const memoized = memoize(fn);
 

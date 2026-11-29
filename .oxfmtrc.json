@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "arrowParens": "always",
+  "bracketSameLine": false,
+  "bracketSpacing": true,
+  "endOfLine": "lf",
+  "printWidth": 80,
+  "proseWrap": "preserve",
+  "quoteProps": "as-needed",
+  "semi": true,
+  "singleAttributePerLine": true,
+  "singleQuote": true,
+  "tabWidth": 2,
+  "trailingComma": "all",
+  "useTabs": false,
+  "sortPackageJson": true,
+  "sortImports": {
+    "groups": [
+      "type",
+      "builtin",
+      "external",
+      "internal",
+      "parent",
+      "sibling",
+      "index",
+      "unknown",
+      ["side_effect", "side_effect_style"],
+      "style"
+    ],
+    "internalPattern": ["@/"],
+    "newlinesBetween": true
+  },
+  "ignorePatterns": ["pnpm-lock.yaml", "inputs/"]
+}

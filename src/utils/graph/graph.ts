@@ -1,5 +1,3 @@
-/* eslint-disable canonical/id-match */
-
 import { GraphNode } from './graph-node.js';
 
 /**

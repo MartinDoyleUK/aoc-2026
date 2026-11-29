@@ -42,6 +42,6 @@ export const getLowestCommonMultiple = (inputs: number[]) => {
     return 0;
   }
 
-  // eslint-disable-next-line unicorn/no-array-reduce
+  // oxlint-disable-next-line unicorn/no-array-reduce
   return inputs.reduce(getLowestCommonMultipleOfTwoNumbers, 1);
 };
