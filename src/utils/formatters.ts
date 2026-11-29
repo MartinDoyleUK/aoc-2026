@@ -44,16 +44,17 @@ const resolveOptions = (
 
 /**
  * Format a number using an `en-GB` `Intl.NumberFormat`.
- * @param value - The number to format.
+ * @param value - The number (or `bigint`) to format.
  * @param formatOptions - Either a preset (`'rounded'` or `'oneDP'`) or options passed to `Intl.NumberFormat`.
  * @returns The formatted number string.
  * @example
  * formatNum(1234); // "1,234"
+ * formatNum(12_345_678_901_234_567_890n); // "12,345,678,901,234,567,890"
  * formatNum(1234.56, 'rounded'); // "1,235"
  * formatNum(12.34, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); // "12.34"
  */
 export const formatNum = (
-  value: number,
+  value: bigint | number,
   formatOptions?: FormatOptions,
 ): string => {
   const formatter = getFormatter(resolveOptions(formatOptions));

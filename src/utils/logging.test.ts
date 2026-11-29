@@ -90,6 +90,36 @@ describe('logging functions', () => {
       expect(console.info).toHaveBeenCalledWith(expect.stringContaining('100'));
     });
 
+    it('should format a bigint answer like a number', () => {
+      logAnswer({
+        answer: 12_345_678_901_234_567_890n,
+        partNum: 1,
+        taskStartedAt: 999,
+      });
+      expect(console.info).toHaveBeenCalledWith(
+        expect.stringContaining(
+          '12,345,678,901,234,567,890 (12345678901234567890)',
+        ),
+      );
+    });
+
+    it('should show checkmark when a bigint answer matches expected', () => {
+      logAnswer({ answer: 42n, expected: 42n, partNum: 1, taskStartedAt: 999 });
+      expect(console.info).toHaveBeenCalledWith(expect.stringContaining('✅'));
+    });
+
+    it('should show X and the expected value when a bigint answer is wrong', () => {
+      logAnswer({
+        answer: 42n,
+        expected: 100n,
+        partNum: 1,
+        taskStartedAt: 999,
+      });
+      expect(console.info).toHaveBeenCalledWith(
+        expect.stringContaining('❌ (should equal 100)'),
+      );
+    });
+
     it('should handle expected as function that returns true', () => {
       const verifyFn = (answer: unknown) => answer === 42;
       logAnswer({

@@ -13,6 +13,10 @@ type LogAnswerFunction = (args: {
 
 type PartNumber = 1 | 2;
 
+// JSON.stringify cannot write a BigInt (it throws), so write those by hand
+const describeExpected = (expected: unknown): string =>
+  typeof expected === 'bigint' ? `${expected}` : JSON.stringify(expected);
+
 /**
  * Log a nicely formatted heading for a given puzzle day.
  * @param day - The day number as a string, e.g. `"1"` or `"25"`.
@@ -37,7 +41,7 @@ Running ${dayWords} day of Advent of Code ...`),
  * depending on whether the answer matches. When `expected` is a function, it
  * is treated as a validation helper that returns `true` or `false`.
  * @param args - Details about the answer and how to validate and display it.
- * @param args.answer - The computed answer (number or any printable value).
+ * @param args.answer - The computed answer (a number, a `bigint` or any printable value).
  * @param args.expected - An expected value or a validation function.
  * @param args.partNum - The part number (1 or 2).
  * @param args.taskStartedAt - A timestamp from `performance.now()` taken before the work started.
@@ -66,7 +70,7 @@ export const logAnswer: LogAnswerFunction = ({
   const timeTaken = timeSinceStarted(taskStartedAt);
   const partText = `${_.capitalize(numberToWords.toWordsOrdinal(partNum))} part took ${timeTaken}`;
   let answerText: string;
-  if (typeof answer === 'number') {
+  if (typeof answer === 'number' || typeof answer === 'bigint') {
     const formatted = formatNum(answer);
     const raw = `${answer}`;
     answerText = `Answer is ${formatted}`;
@@ -94,7 +98,7 @@ export const logAnswer: LogAnswerFunction = ({
     answerText += colourFunction(
       isExpected
         ? ' ✅'
-        : ` ❌ (should equal ${JSON.stringify(expectedDisplayValue)})`,
+        : ` ❌ (should equal ${describeExpected(expectedDisplayValue)})`,
     );
   }
 
