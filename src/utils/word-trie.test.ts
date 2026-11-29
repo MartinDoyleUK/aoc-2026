@@ -164,6 +164,23 @@ describe('WordTrie', () => {
       expect(trie.numWords).toBe(0);
     });
 
+    it('should keep a word as a word when it is inserted again as a prefix', () => {
+      const trie = new WordTrie();
+      trie.insert('test', true);
+      trie.insert('test', false);
+
+      expect(trie.isWord('test')).toBe(true);
+      expect(trie.numWords).toBe(1);
+    });
+
+    it('should mark an inserted string as a word by default', () => {
+      const trie = new WordTrie();
+      trie.insert('test');
+
+      expect(trie.isWord('test')).toBe(true);
+      expect(trie.numWords).toBe(1);
+    });
+
     it('should handle updating existing word', () => {
       const trie = new WordTrie();
       trie.insert('test', true);

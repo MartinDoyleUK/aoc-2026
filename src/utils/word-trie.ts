@@ -26,7 +26,17 @@ export class WordTrie {
     return true;
   }
 
-  insert(word: string, isWord = false): void {
+  /**
+   * Add a string to the trie.
+   * @param word - The string to add. Every prefix of it then {@link WordTrie.exists}.
+   * @param isWord - `true` (the default) records it as a whole word. `false` adds it as a prefix only. A string that is already a word stays a word.
+   * @example
+   * trie.insert('cart');
+   * trie.isWord('cart'); // => true
+   * trie.isWord('car'); // => false, only a prefix
+   * trie.exists('car'); // => true
+   */
+  insert(word: string, isWord = true): void {
     let node = this.root;
     for (const letter of word) {
       if (!node.children[letter]) {
@@ -36,12 +46,12 @@ export class WordTrie {
       node = node.children[letter];
     }
 
-    // Only increment count if we're marking a new word
+    // The flag and the count change together, and only ever from "not a
+    // word" to "word", so numWords always equals the number of flagged nodes.
     if (isWord && !node.isWord) {
+      node.isWord = true;
       this.count++;
     }
-
-    node.isWord = isWord;
   }
 
   isWord(word: string): boolean {
