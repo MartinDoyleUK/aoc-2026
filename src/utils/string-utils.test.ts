@@ -37,4 +37,18 @@ describe('parseLines()', () => {
   it('should keep internal spacing while trimming ends', () => {
     expect(parseLines('  foo bar  \n baz   ')).toEqual(['foo bar', 'baz']);
   });
+
+  it('should handle Windows line endings', () => {
+    expect(parseLines('foo\r\nbar\r\n')).toEqual(['foo', 'bar']);
+  });
+
+  it('should keep every line as written when trim is false', () => {
+    const input = '  1 22\n333  4  \n';
+    expect(parseLines(input, { trim: false })).toEqual(['  1 22', '333  4  ']);
+  });
+
+  it('should still drop blank lines when trim is false', () => {
+    const input = '\n  a\n   \n\n b\n';
+    expect(parseLines(input, { trim: false })).toEqual(['  a', ' b']);
+  });
 });

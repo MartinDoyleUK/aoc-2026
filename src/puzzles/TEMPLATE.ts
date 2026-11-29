@@ -1,4 +1,4 @@
-import { getDataForPuzzle, logAnswer } from '../utils/index.js';
+import { getDataForPuzzle, logAnswer, parseLines } from '../utils/index.js';
 
 // Toggle this to use test or real data
 const USE_TEST_DATA = true;
@@ -10,10 +10,7 @@ const data = getDataForPuzzle(import.meta.url);
 const runOne = () => {
   const taskStartedAt = performance.now();
   const dataToUse = USE_TEST_DATA ? data.TEST1 : data.REAL;
-  const lines = dataToUse
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
+  const lines = parseLines(dataToUse);
 
   logAnswer({
     answer: lines.length,
@@ -27,10 +24,7 @@ const runOne = () => {
 const runTwo = () => {
   const taskStartedAt = performance.now();
   const dataToUse = USE_TEST_DATA ? data.TEST2 : data.REAL;
-  const lines = dataToUse
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
+  const lines = parseLines(dataToUse);
 
   logAnswer({
     answer: lines.length,
