@@ -5,25 +5,7 @@ import {
   linesToCustomGrid,
   linesToNumberGrid,
   linesToStringGrid,
-  POINT_REGEX,
 } from './spatial-utils.js';
-
-describe('POINT_REGEX', () => {
-  it('should match valid point format', () => {
-    expect(POINT_REGEX.test('10,5')).toBe(true);
-  });
-
-  it('should match signed point format', () => {
-    expect(POINT_REGEX.test('-10,+5')).toBe(true);
-    expect(POINT_REGEX.test('+3,-2')).toBe(true);
-  });
-
-  it('should not match invalid formats', () => {
-    expect(POINT_REGEX.test('invalid')).toBe(false);
-    expect(POINT_REGEX.test('10')).toBe(false);
-    expect(POINT_REGEX.test('10,5,3')).toBe(false);
-  });
-});
 
 describe('linesToNumberGrid()', () => {
   it('should convert lines to number grid', () => {

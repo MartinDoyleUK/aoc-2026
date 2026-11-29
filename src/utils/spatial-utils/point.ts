@@ -1,5 +1,5 @@
+import { parseColRow } from './col-row.js';
 import { type ColRow } from './spatial-types.js';
-import { POINT_REGEX } from './spatial-utils.js';
 import { CARDINAL_VECTORS, Vector } from './vector.js';
 
 /**
@@ -21,8 +21,8 @@ export class Point {
   /**
    * Stable symbol identifier based on the point string representation.
    */
-  public get id(): Symbol {
-    return Symbol.for(this.toStr());
+  public get id(): symbol {
+    return Symbol.for(this.toString());
   }
 
   /**
@@ -45,35 +45,20 @@ export class Point {
    * new Point('1,2');
    * new Point(Symbol.for('1,2'));
    */
-  public constructor(params: ColRow | string | Symbol) {
-    let vectorStr: string | undefined;
-    if (typeof params === 'string') {
-      vectorStr = params;
-    } else if (typeof params === 'symbol') {
-      if (params.description === undefined) {
-        throw new SyntaxError(`Supplied Symbol has no description`);
-      }
-
-      vectorStr = params.description;
-    }
-
-    if (vectorStr !== undefined) {
-      const match = POINT_REGEX.exec(vectorStr);
-      if (match === null) {
-        throw new SyntaxError(`Cannot convert "${vectorStr}" to Point`);
-      }
-
-      const [row, col] = match.slice(1, 3).map(Number) as [number, number];
-      this.#row = row;
-      this.#col = col;
-      return;
-    }
-
-    const objParams = params as ColRow;
-    this.#row = objParams.row;
-    this.#col = objParams.col;
+  public constructor(params: ColRow | string | symbol) {
+    const { col, row } = parseColRow(params, 'Point');
+    this.#col = col;
+    this.#row = row;
   }
 
+  /**
+   * Order two points by row, then by column, for use with `sort`.
+   * @param a - The first point.
+   * @param b - The second point.
+   * @returns A negative number when `a` comes first, a positive number when `b` does, and `0` when they are equal.
+   * @example
+   * points.toSorted(Point.compare);
+   */
   public static compare(a: Point, b: Point): number {
     if (a.col === b.col && a.row === b.row) {
       return 0;
@@ -110,7 +95,7 @@ export class Point {
    * @example
    * const point = Point.fromId(Symbol.for('7,3'));
    */
-  public static fromId(id: Symbol): Point {
+  public static fromId(id: symbol): Point {
     return new Point(id);
   }
 
@@ -141,8 +126,13 @@ export class Point {
     return new Point({ col: newCol, row: newRow });
   }
 
+  /**
+   * Check whether another point has the same row and column.
+   * @param other - The point to compare against.
+   * @returns `true` when both row and col match.
+   */
   public equals(other: Point): boolean {
-    return Point.compare(this, other) === 0;
+    return this.#col === other.#col && this.#row === other.#row;
   }
 
   /**
@@ -186,14 +176,17 @@ export class Point {
    * @returns `"Point(row,col)"`.
    */
   public toJSON(): string {
-    return `Point(${this.toStr()})`;
+    return `Point(${this.toString()})`;
   }
 
   /**
-   * Convert the point to `"row,col"` form.
+   * Convert the point to `"row,col"` form. This is also what a template
+   * literal uses, so `${point}` gives the same text.
    * @returns The coordinate string.
+   * @example
+   * new Point({ row: 3, col: 5 }).toString(); // => "3,5"
    */
-  public toStr(): string {
+  public toString(): string {
     return `${this.#row},${this.#col}`;
   }
 }

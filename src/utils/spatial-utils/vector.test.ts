@@ -65,17 +65,17 @@ describe('Vector', () => {
     });
   });
 
-  describe('eq()', () => {
+  describe('equals()', () => {
     it('should return true for equal vectors', () => {
       const a = new Vector({ col: 5, row: 10 });
       const b = new Vector({ col: 5, row: 10 });
-      expect(a.eq(b)).toBe(true);
+      expect(a.equals(b)).toBe(true);
     });
 
     it('should return false for different vectors', () => {
       const a = new Vector({ col: 5, row: 10 });
       const b = new Vector({ col: 3, row: 7 });
-      expect(a.eq(b)).toBe(false);
+      expect(a.equals(b)).toBe(false);
     });
   });
 

@@ -321,7 +321,7 @@ describe('Grid', () => {
       ragged.traverse(new Point({ col: 0, row: 0 }), 'bfs', {
         multipath: false,
         onVisit: ({ thisPointAndValue }) => {
-          visitedWithSkip.push(thisPointAndValue.point.toStr());
+          visitedWithSkip.push(thisPointAndValue.point.toString());
           return { abort: false, visitNeighbours: true };
         },
         skipEmpty: true,
@@ -330,7 +330,7 @@ describe('Grid', () => {
       ragged.traverse(new Point({ col: 0, row: 0 }), 'bfs', {
         multipath: false,
         onVisit: ({ thisPointAndValue }) => {
-          visitedWithoutSkip.push(thisPointAndValue.point.toStr());
+          visitedWithoutSkip.push(thisPointAndValue.point.toString());
           return { abort: false, visitNeighbours: true };
         },
         skipEmpty: false,
@@ -406,7 +406,7 @@ describe('Grid', () => {
       grid.traverse(new Point({ col: 1, row: 1 }), 'bfs', {
         multipath: false,
         onVisit: ({ thisPointAndValue }) => {
-          const key = thisPointAndValue.point.toStr();
+          const key = thisPointAndValue.point.toString();
           visitCounts.set(key, (visitCounts.get(key) ?? 0) + 1);
           return { abort: false, visitNeighbours: true };
         },

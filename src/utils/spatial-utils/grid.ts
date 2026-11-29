@@ -197,7 +197,7 @@ export class Grid<
   public set(point: Point, value: TGridData, strictBounds = false): void {
     if (strictBounds && !this.boundsContain(point)) {
       throw new Error(
-        `Point ${point.toStr()} is out of bounds (grid is ${this.#numRows}x${this.#numCols})`,
+        `Point ${point.toString()} is out of bounds (grid is ${this.#numRows}x${this.#numCols})`,
       );
     }
 
@@ -352,15 +352,15 @@ export class Grid<
         thisPointAndValue: { point },
       } = thisVisit;
       const canVisit = multipath
-        ? !thisPathVisited.has(point.toStr())
-        : !globalVisited.has(point.toStr());
+        ? !thisPathVisited.has(point.toString())
+        : !globalVisited.has(point.toString());
       if (canVisit) {
-        globalVisited.add(point.toStr());
+        globalVisited.add(point.toString());
         const { abort, visitNeighbours } = visit(thisVisit);
         if (abort) {
           break;
         } else if (visitNeighbours) {
-          thisPathVisited.add(point.toStr());
+          thisPathVisited.add(point.toString());
           for (const nextDir of directions) {
             const { path } = thisVisit;
             const nextNeighbour = point.applyVector(nextDir);
@@ -377,7 +377,7 @@ export class Grid<
               },
             ];
             if (
-              !thisPathVisited.has(nextNeighbour.toStr()) &&
+              !thisPathVisited.has(nextNeighbour.toString()) &&
               this.boundsContain(nextNeighbour)
             ) {
               toVisit.push({

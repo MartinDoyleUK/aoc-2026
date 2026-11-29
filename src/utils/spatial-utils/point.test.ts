@@ -44,9 +44,14 @@ describe('Point', () => {
       );
     });
 
+    it('should be written as "row,col" in a template literal', () => {
+      const point = new Point({ col: 5, row: 10 });
+      expect(`${point}`).toBe('10,5');
+    });
+
     it('should round-trip via toString()', () => {
       const original = new Point({ col: -3, row: 7 });
-      const clone = new Point(original.toStr());
+      const clone = new Point(original.toString());
       expect(clone.col).toBe(-3);
       expect(clone.row).toBe(7);
     });
@@ -192,7 +197,7 @@ describe('Point', () => {
     it('should return cardinal neighbours in order N,E,S,W by default', () => {
       const point = new Point({ col: 2, row: 2 });
       const neighbours = point.neighbours();
-      expect(neighbours.map((p) => p.toStr())).toEqual([
+      expect(neighbours.map((p) => p.toString())).toEqual([
         '1,2',
         '2,3',
         '3,2',
@@ -204,7 +209,7 @@ describe('Point', () => {
   describe('toString()', () => {
     it('should convert to string', () => {
       const point = new Point({ col: 5, row: 10 });
-      expect(point.toStr()).toBe('10,5');
+      expect(point.toString()).toBe('10,5');
     });
   });
 

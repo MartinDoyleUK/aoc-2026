@@ -1,5 +1,5 @@
+import { parseColRow } from './col-row.js';
 import { type ColRow } from './spatial-types.js';
-import { POINT_REGEX } from './spatial-utils.js';
 
 /**
  * Immutable 2D vector, representing an offset `{ row, col }`.
@@ -20,7 +20,7 @@ export class Vector {
   /**
    * Stable symbol identifier based on the vector string representation.
    */
-  public get id(): Symbol {
+  public get id(): symbol {
     return Symbol.for(this.toString());
   }
 
@@ -44,41 +44,18 @@ export class Vector {
    * new Vector('-1,+2');
    * new Vector(Symbol.for('-1,+2'));
    */
-  public constructor(params: ColRow | string | Symbol) {
-    let vectorStr: string | undefined;
-    if (typeof params === 'string') {
-      vectorStr = params;
-    } else if (typeof params === 'symbol') {
-      if (params.description === undefined) {
-        throw new SyntaxError(`Supplied Symbol has no description`);
-      }
-
-      vectorStr = params.description;
-    }
-
-    if (vectorStr !== undefined) {
-      const match = POINT_REGEX.exec(vectorStr);
-      if (match === null) {
-        throw new SyntaxError(`Cannot convert "${vectorStr}" to Vector`);
-      }
-
-      const [row, col] = match.slice(1, 3).map(Number) as [number, number];
-      this.#row = row;
-      this.#col = col;
-      return;
-    }
-
-    const objParams = params as ColRow;
-    this.#row = objParams.row;
-    this.#col = objParams.col;
+  public constructor(params: ColRow | string | symbol) {
+    const { col, row } = parseColRow(params, 'Vector');
+    this.#col = col;
+    this.#row = row;
   }
 
   /**
-   * Compare two vectors for equality.
+   * Check whether another vector has the same row and column.
    * @param other - The vector to compare against.
    * @returns `true` when both row and col match.
    */
-  public eq(other: Vector): boolean {
+  public equals(other: Vector): boolean {
     return this.#col === other.#col && this.#row === other.#row;
   }
 

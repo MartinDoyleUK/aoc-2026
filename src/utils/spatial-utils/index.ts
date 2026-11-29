@@ -1,3 +1,4 @@
+export * from './col-row.js';
 export * from './grid.js';
 export * from './point.js';
 export * from './spatial-types.js';

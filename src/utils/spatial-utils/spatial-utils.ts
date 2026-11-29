@@ -1,13 +1,6 @@
 import { Grid } from './grid.js';
 
 /**
- * Regular expression for coordinates in `"row,col"` format.
- * Accepts optional leading `+`/`-` signs for both row and column, e.g.:
- * `"0,0"`, `"-1,+2"`, `"+3,-4"`.
- */
-export const POINT_REGEX = /^([+-]?\d+),([+-]?\d+)$/u;
-
-/**
  * Convert an array of strings into a grid of numbers.
  * Each character in the input lines is parsed with `Number`, so this works
  * best with digit-only inputs.
