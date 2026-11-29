@@ -5,5 +5,7 @@ export * from './function-utils.js';
 export * from './graph/index.js';
 export * from './logging.js';
 export * from './math-utils.js';
+export * from './priority-queue.js';
 export * from './spatial-utils/index.js';
 export * from './string-utils.js';
+export * from './word-trie.js';

@@ -19,7 +19,7 @@ type FindTransitionFunction = <TValue = unknown>(
  * @throws Will throw an error if the range is invalid (e.g. `start` above `end`, or `start`/`end` are `undefined`).
  * @example
  * // Basic odd-length range
- * getBinaryCandidate(4, 6); // => 5
+ * getMidpoint(4, 6); // => 5
  */
 export const getMidpoint = (start: number, end: number) => {
   if (start === undefined || end === undefined || start > end) {

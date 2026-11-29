@@ -5,12 +5,32 @@ type Item<T> = {
   value: T;
 };
 
+/**
+ * A queue that always hands back its most urgent item next, however the items
+ * were added. It is a binary heap, so adding and removing each take O(log n).
+ * @template TItemType - The type of the values held in the queue.
+ * @example
+ * // Lowest priority number first (the default), as Dijkstra's algorithm needs
+ * const queue = new PriorityQueue<string>();
+ * queue.enqueue('far', 10);
+ * queue.enqueue('near', 1);
+ * queue.dequeue(); // => { priority: 1, value: 'near' }
+ * @example
+ * // Highest priority number first
+ * const queue = new PriorityQueue<string>((a, b) => b.priority - a.priority);
+ */
 export class PriorityQueue<TItemType> {
   private compare: (a: Item<TItemType>, b: Item<TItemType>) => number;
 
   private heap: Array<Item<TItemType>> = [];
 
-  public constructor(compare: CompareItems<TItemType>) {
+  /**
+   * Create an empty queue.
+   * @param compare - Decides which of two items comes out first: return a negative number when `a` should. The default takes the lowest `priority` first (a min-heap).
+   */
+  public constructor(
+    compare: CompareItems<TItemType> = (a, b) => a.priority - b.priority,
+  ) {
     this.compare = compare;
   }
 

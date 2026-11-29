@@ -3,6 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { PriorityQueue } from './priority-queue.js';
 
 describe('PriorityQueue', () => {
+  describe('default order', () => {
+    it('should hand back the lowest priority first when given no comparator', () => {
+      const queue = new PriorityQueue<string>();
+      queue.enqueue('far', 10);
+      queue.enqueue('near', 1);
+      queue.enqueue('middling', 5);
+
+      expect(queue.dequeue()).toEqual({ priority: 1, value: 'near' });
+      expect(queue.dequeue()).toEqual({ priority: 5, value: 'middling' });
+      expect(queue.dequeue()).toEqual({ priority: 10, value: 'far' });
+    });
+  });
+
   describe('constructor', () => {
     it('should create an empty queue', () => {
       const queue = new PriorityQueue<number>(
