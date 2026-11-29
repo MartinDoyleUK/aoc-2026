@@ -1,0 +1,13 @@
+{
+  "events": {
+    "start": "printf '\\e[2J\\e[3J\\e[H'"
+  },
+  "exec": "node --experimental-specifier-resolution=node --no-warnings dist/index.js latest",
+  "ext": "js,json,txt",
+  "restartable": "rs",
+  "verbose": false,
+  "watch": [
+    "dist/",
+    "inputs/"
+  ]
+}

@@ -1,0 +1,4 @@
+[submodule "inputs"]
+	path = inputs
+	url = git@github.com:MartinDoyleUK/aoc-2026-inputs.git
+	branch = main
