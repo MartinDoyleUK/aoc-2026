@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { WordTrie } from './word-trie.js';
+import { WordTrie } from './word-trie.ts';
 
 describe('WordTrie', () => {
   describe('constructor', () => {

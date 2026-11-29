@@ -1,9 +1,5 @@
 # Folders
 /.claude/
 /coverage/
-/dist/
 /node_modules/
 /tmp/
-
-# Files
-tsconfig.tsbuildinfo

@@ -61,10 +61,10 @@ export const parseWhichPuzzles = (
  * @returns The chosen puzzle files, earliest day first. Empty when the folder holds no puzzles and a day was not named.
  * @throws Error when a day number is asked for and there is no file for that day.
  * @example
- * selectPuzzleFiles(['TEMPLATE.js', '03.js', '01.js'], 'latest');
- * // => [{ day: '03', filename: '03.js' }]
- * selectPuzzleFiles(['TEMPLATE.js', '03.js', '01.js'], 1);
- * // => [{ day: '01', filename: '01.js' }]
+ * selectPuzzleFiles(['TEMPLATE.ts', '03.ts', '01.ts'], 'latest');
+ * // => [{ day: '03', filename: '03.ts' }]
+ * selectPuzzleFiles(['TEMPLATE.ts', '03.ts', '01.ts'], 1);
+ * // => [{ day: '01', filename: '01.ts' }]
  */
 export const selectPuzzleFiles = (
   filenames: readonly string[],

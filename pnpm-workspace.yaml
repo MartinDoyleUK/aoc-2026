@@ -1,9 +1,0 @@
-# pnpm settings for this project (pnpm 11 and later read settings from here,
-# not from .npmrc or package.json).
-# Packages that ask to run a script when they are installed. pnpm refuses to
-# install until each one has an answer: true lets the script run, false skips
-# it. Both of these only double-check a prebuilt binary that pnpm has already
-# installed as an optional dependency, so neither needs to run.
-allowBuilds:
-  esbuild: false
-  unrs-resolver: false

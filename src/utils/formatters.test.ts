@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { formatNum, timeSinceStarted } from './formatters.js';
+import { formatNum, timeSinceStarted } from './formatters.ts';
 
 describe('formatNum()', () => {
   it('formats numbers with en-GB defaults', () => {

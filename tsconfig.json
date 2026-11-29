@@ -1,9 +1,12 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
-    "outDir": "dist",
-    "rootDir": "src",
-    "types": ["node"]
+    "allowImportingTsExtensions": true,
+    "composite": false,
+    "erasableSyntaxOnly": true,
+    "noEmit": true,
+    "types": ["node"],
+    "verbatimModuleSyntax": true
   },
   "extends": "@martindoyle/tsconfig/node",
   "include": ["src"]

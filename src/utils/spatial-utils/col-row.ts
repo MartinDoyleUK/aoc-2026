@@ -1,4 +1,4 @@
-import { type ColRow } from './spatial-types.js';
+import { type ColRow } from './spatial-types.ts';
 
 /**
  * Regular expression for coordinates in `"row,col"` format.

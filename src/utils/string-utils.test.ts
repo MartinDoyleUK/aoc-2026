@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { capitalise, parseLines, reverseString } from './string-utils.js';
+import { capitalise, parseLines, reverseString } from './string-utils.ts';
 
 describe('reverseString()', () => {
   it('should reverse a simple string', () => {

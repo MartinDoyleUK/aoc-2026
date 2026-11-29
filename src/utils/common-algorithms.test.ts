@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { findTransition, getMidpoint } from './common-algorithms.js';
+import { findTransition, getMidpoint } from './common-algorithms.ts';
 
 describe('getMidpoint()', () => {
   const testCases = [

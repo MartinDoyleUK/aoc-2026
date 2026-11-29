@@ -1,4 +1,4 @@
-import { Grid } from './grid.js';
+import { Grid } from './grid.ts';
 
 /**
  * Convert an array of strings into a grid of numbers.

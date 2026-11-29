@@ -8,7 +8,7 @@ import {
   logPuzzleDay,
   logStart,
   logTime,
-} from './logging.js';
+} from './logging.ts';
 
 describe('logging functions', () => {
   beforeEach(() => {

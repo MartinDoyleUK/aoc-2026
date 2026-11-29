@@ -1,5 +1,5 @@
-import { Point } from './point.js';
-import { type Vector, VECTORS } from './vector.js';
+import { Point } from './point.ts';
+import { type Vector, VECTORS } from './vector.ts';
 
 type GridDataMap<TGridData> = Map<number, Map<number, TGridData>>;
 

@@ -1,4 +1,4 @@
-import { getDataForPuzzle, logAnswer, parseLines } from '../utils/index.js';
+import { getDataForPuzzle, logAnswer, parseLines } from '../utils/index.ts';
 
 // Toggle this to use test or real data
 const USE_TEST_DATA = true;

@@ -1,6 +1,6 @@
-import { toCacheKey } from '../function-utils.js';
+import { toCacheKey } from '../function-utils.ts';
 
-import { type CostedNeighbour } from './search.js';
+import { type CostedNeighbour } from './search.ts';
 
 type AddEdgeOptions = {
   /**

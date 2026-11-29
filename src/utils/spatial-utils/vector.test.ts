@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { Vector, VECTORS } from './vector.js';
+import { Vector, VECTORS } from './vector.ts';
 
 describe('Vector', () => {
   describe('constructor', () => {

@@ -1,8 +1,8 @@
 import chalk from 'chalk';
 import numberToWords from 'number-to-words';
 
-import { formatNum, timeSinceStarted } from './formatters.js';
-import { capitalise } from './string-utils.js';
+import { formatNum, timeSinceStarted } from './formatters.ts';
+import { capitalise } from './string-utils.ts';
 
 type LogAnswerFunction = (args: {
   answer: unknown;

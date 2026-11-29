@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseColRow, POINT_REGEX } from './col-row.js';
+import { parseColRow, POINT_REGEX } from './col-row.ts';
 
 describe('POINT_REGEX', () => {
   it('should match valid point format', () => {

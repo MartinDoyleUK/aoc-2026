@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { GraphNode } from './graph-node.js';
+import { GraphNode } from './graph-node.ts';
 
 describe('GraphNode', () => {
   describe('constructor', () => {

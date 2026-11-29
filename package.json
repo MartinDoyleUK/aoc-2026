@@ -14,23 +14,16 @@
     "url": "https://martindoyle.com"
   },
   "type": "module",
-  "main": "dist/index.js",
+  "main": "src/index.ts",
   "scripts": {
     "=============== LIFECYCLE ===============": "",
     "prepare": "husky",
-    "=============== CLEANING ===============": "",
-    "clean": "rimraf dist tsconfig.tsbuildinfo",
-    "=============== BUILDING ===============": "",
-    "build:clean": "run-s clean build",
-    "build:watch": "tsc --watch",
-    "build": "tsc",
     "=============== LINTING ===============": "",
     "format:check": "oxfmt --check",
     "format": "oxfmt",
-    "lint:checktypes": "tsc --noEmit",
-    "lint:fix": "oxlint --fix && oxfmt && tsc --noEmit",
-    "lint:oxlint": "oxlint",
-    "lint": "run-p --continue-on-error --aggregate-output --print-label lint:oxlint format:check lint:checktypes",
+    "lint:checktypes": "tsc",
+    "lint:fix": "oxlint --fix && oxfmt && tsc",
+    "lint": "oxlint && tsc && oxfmt --check",
     "=============== TESTING ===============": "",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
@@ -40,10 +33,9 @@
     "sub:init": "git submodule update --init --recursive",
     "sub:pull": "git submodule update --remote --merge",
     "=============== RUNNING ===============": "",
-    "dev": "nodemon --config bin/nodemon/dev.json",
-    "solve": "pnpm build && node dist/index.js",
-    "start": "run-s build:clean \"solve all\"",
-    "watch": "pnpm clean && pnpm build:watch"
+    "dev": "node --watch --watch-path=src --watch-path=inputs src/index.ts",
+    "solve": "node src/index.ts",
+    "start": "node src/index.ts all"
   },
   "dependencies": {
     "chalk": "^6.0.1",
@@ -57,12 +49,9 @@
     "@vitest/coverage-v8": "^5.1.2",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.2",
-    "nodemon": "^3.1.11",
-    "npm-run-all": "^4.1.5",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.95.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "rimraf": "^6.1.2",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
@@ -72,7 +61,7 @@
       "oxfmt --no-error-on-unmatched-pattern"
     ],
     "*.{json,md,yaml,yml}": "oxfmt --no-error-on-unmatched-pattern",
-    "*.{ts,tsx}": "bash -c 'tsc --noEmit'"
+    "*.{ts,tsx}": "bash -c tsc"
   },
   "engines": {
     "node": "26"

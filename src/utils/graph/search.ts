@@ -1,5 +1,5 @@
-import { toCacheKey } from '../function-utils.js';
-import { PriorityQueue } from '../priority-queue.js';
+import { toCacheKey } from '../function-utils.ts';
+import { PriorityQueue } from '../priority-queue.ts';
 
 /**
  * A neighbour of a node, with the cost of the step to reach it.

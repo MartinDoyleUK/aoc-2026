@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { Grid } from './grid.js';
+import { Grid } from './grid.ts';
 import {
   linesToCustomGrid,
   linesToNumberGrid,
   linesToStringGrid,
-} from './spatial-utils.js';
+} from './spatial-utils.ts';
 
 describe('linesToNumberGrid()', () => {
   it('should convert lines to number grid', () => {

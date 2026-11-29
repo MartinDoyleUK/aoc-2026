@@ -1,6 +1,6 @@
-import { parseColRow } from './col-row.js';
-import { type ColRow } from './spatial-types.js';
-import { CARDINAL_VECTORS, Vector } from './vector.js';
+import { parseColRow } from './col-row.ts';
+import { type ColRow } from './spatial-types.ts';
+import { CARDINAL_VECTORS, Vector } from './vector.ts';
 
 /**
  * Immutable 2D point, addressed by `{ row, col }`.

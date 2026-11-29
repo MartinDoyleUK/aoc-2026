@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Grid, visitInfoToString } from './grid.js';
-import { Point } from './point.js';
-import { VECTORS } from './vector.js';
+import { Grid, visitInfoToString } from './grid.ts';
+import { Point } from './point.ts';
+import { VECTORS } from './vector.ts';
 
 describe('Grid', () => {
   let grid: Grid<number>;

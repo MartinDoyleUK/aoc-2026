@@ -14,14 +14,14 @@ const PUZZLE_NUM_REGEX = /(\d{2})\.(?:[cm]?js|ts)$/u;
 /**
  * Load Advent of Code input files for a given puzzle module.
  * The function infers the day number from the calling module's file URL
- * (e.g. `.../puzzles/01.js`) and reads the corresponding input files from
+ * (e.g. `.../puzzles/01.ts`) and reads the corresponding input files from
  * the `inputs/<day>/` directory.
  * @param importUrl - Typically `import.meta.url` from a puzzle implementation.
  * @returns An object containing the real input and two test inputs.
  * @example
  * ```ts
  * // In src/puzzles/01.ts
- * import { getDataForPuzzle } from '../utils/index.js';
+ * import { getDataForPuzzle } from '../utils/index.ts';
  *
  * const { REAL, TEST1, TEST2 } = getDataForPuzzle(import.meta.url);
  * ```

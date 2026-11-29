@@ -2,7 +2,7 @@ import fs from 'node:fs';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getDataForPuzzle } from './file-utils.js';
+import { getDataForPuzzle } from './file-utils.ts';
 
 vi.mock('node:fs');
 

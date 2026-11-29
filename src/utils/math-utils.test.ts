@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   findGreatestCommonDivisor,
   getLowestCommonMultiple,
-} from './math-utils.js';
+} from './math-utils.ts';
 
 describe('findGreatestCommonDenominator()', () => {
   it('should find GCD of two numbers', () => {

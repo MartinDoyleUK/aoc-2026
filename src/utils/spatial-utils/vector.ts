@@ -1,5 +1,5 @@
-import { parseColRow } from './col-row.js';
-import { type ColRow } from './spatial-types.js';
+import { parseColRow } from './col-row.ts';
+import { type ColRow } from './spatial-types.ts';
 
 /**
  * Immutable 2D vector, representing an offset `{ row, col }`.

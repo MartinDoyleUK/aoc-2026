@@ -4,7 +4,7 @@ import {
   parseWhichPuzzles,
   PUZZLE_FILE_REGEX,
   selectPuzzleFiles,
-} from './puzzle-files.js';
+} from './puzzle-files.ts';
 
 describe('PUZZLE_FILE_REGEX', () => {
   it('should match a two-digit day with a .js or .ts extension', () => {

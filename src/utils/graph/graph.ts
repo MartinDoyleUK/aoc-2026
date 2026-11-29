@@ -1,4 +1,4 @@
-import { GraphNode } from './graph-node.js';
+import { GraphNode } from './graph-node.ts';
 
 /**
  * Represents a directed acyclic graph (DAG) with a single root node.

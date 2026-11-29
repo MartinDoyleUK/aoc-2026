@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { PriorityQueue } from './priority-queue.js';
+import { PriorityQueue } from './priority-queue.ts';
 
 describe('PriorityQueue', () => {
   describe('default order', () => {

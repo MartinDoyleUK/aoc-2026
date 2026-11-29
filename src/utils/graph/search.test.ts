@@ -5,10 +5,10 @@ import {
   linesToNumberGrid,
   linesToStringGrid,
   Point,
-} from '../spatial-utils/index.js';
+} from '../spatial-utils/index.ts';
 
-import { breadthFirstSearch, dijkstra } from './search.js';
-import { WeightedGraph } from './weighted-graph.js';
+import { breadthFirstSearch, dijkstra } from './search.ts';
+import { WeightedGraph } from './weighted-graph.ts';
 
 // a - b - c - d, plus a shortcut a - e - d
 const LINKS: Record<string, string[]> = {

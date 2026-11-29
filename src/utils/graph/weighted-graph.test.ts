@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { Point } from '../spatial-utils/index.js';
+import { Point } from '../spatial-utils/index.ts';
 
-import { WeightedGraph } from './weighted-graph.js';
+import { WeightedGraph } from './weighted-graph.ts';
 
 describe('WeightedGraph', () => {
   it('should start empty', () => {

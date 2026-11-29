@@ -10,7 +10,7 @@ import {
   logTime,
   parseWhichPuzzles,
   selectPuzzleFiles,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const HERE = import.meta.dirname;
 
@@ -28,9 +28,7 @@ const run = async () => {
   logStart();
   const beforeAll = performance.now();
   if (puzzleFiles.length === 0) {
-    logInfo(
-      'No puzzles found. Add files like "01.ts" to src/puzzles and rebuild.',
-    );
+    logInfo('No puzzles found. Add files like "01.ts" to src/puzzles.');
     logComplete(beforeAll);
     return;
   }

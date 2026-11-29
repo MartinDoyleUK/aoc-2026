@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { memoize, noop, toCacheKey } from './function-utils.js';
-import { Point } from './spatial-utils/index.js';
+import { memoize, noop, toCacheKey } from './function-utils.ts';
+import { Point } from './spatial-utils/index.ts';
 
 describe('noop()', () => {
   it('should be a function', () => {
