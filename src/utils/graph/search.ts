@@ -227,7 +227,7 @@ export const dijkstra = <TNode>({
   ]);
 
   const toVisit = new PriorityQueue<{ key: string; node: TNode }>();
-  toVisit.enqueue({ key: getKey(start), node: start }, 0);
+  toVisit.enqueue({ priority: 0, value: { key: getKey(start), node: start } });
 
   let next = toVisit.dequeue();
   for (; next !== undefined; next = toVisit.dequeue()) {
@@ -262,7 +262,10 @@ export const dijkstra = <TNode>({
           cost: neighbourCost,
           node: neighbour,
         });
-        toVisit.enqueue({ key: neighbourKey, node: neighbour }, neighbourCost);
+        toVisit.enqueue({
+          priority: neighbourCost,
+          value: { key: neighbourKey, node: neighbour },
+        });
       }
     }
   }

@@ -6,9 +6,9 @@ describe('PriorityQueue', () => {
   describe('default order', () => {
     it('should hand back the lowest priority first when given no comparator', () => {
       const queue = new PriorityQueue<string>();
-      queue.enqueue('far', 10);
-      queue.enqueue('near', 1);
-      queue.enqueue('middling', 5);
+      queue.enqueue({ priority: 10, value: 'far' });
+      queue.enqueue({ priority: 1, value: 'near' });
+      queue.enqueue({ priority: 5, value: 'middling' });
 
       expect(queue.dequeue()).toEqual({ priority: 1, value: 'near' });
       expect(queue.dequeue()).toEqual({ priority: 5, value: 'middling' });
@@ -32,9 +32,9 @@ describe('PriorityQueue', () => {
         (a, b) => a.priority - b.priority,
       );
 
-      queue.enqueue('low', 10);
-      queue.enqueue('high', 1);
-      queue.enqueue('medium', 5);
+      queue.enqueue({ priority: 10, value: 'low' });
+      queue.enqueue({ priority: 1, value: 'high' });
+      queue.enqueue({ priority: 5, value: 'medium' });
 
       expect(queue.size()).toBe(3);
       expect(queue.dequeue()?.value).toBe('high');
@@ -47,7 +47,7 @@ describe('PriorityQueue', () => {
         (a, b) => a.priority - b.priority,
       );
 
-      queue.enqueue(42, 1);
+      queue.enqueue({ priority: 1, value: 42 });
       expect(queue.size()).toBe(1);
       expect(queue.dequeue()?.value).toBe(42);
       expect(queue.isEmpty()).toBe(true);
@@ -65,9 +65,9 @@ describe('PriorityQueue', () => {
         (a, b) => a.priority - b.priority,
       );
 
-      queue.enqueue('first', 5);
-      queue.enqueue('second', 5);
-      queue.enqueue('third', 5);
+      queue.enqueue({ priority: 5, value: 'first' });
+      queue.enqueue({ priority: 5, value: 'second' });
+      queue.enqueue({ priority: 5, value: 'third' });
 
       expect(queue.size()).toBe(3);
       // All have same priority, so any order is valid
@@ -88,7 +88,7 @@ describe('PriorityQueue', () => {
       // Insert items in random order
       const priorities = [15, 3, 20, 8, 1, 12, 5, 18];
       for (const p of priorities) {
-        queue.enqueue(p, p);
+        queue.enqueue({ priority: p, value: p });
       }
 
       // Should dequeue in sorted order
@@ -106,9 +106,9 @@ describe('PriorityQueue', () => {
         (a, b) => b.priority - a.priority,
       );
 
-      queue.enqueue(1, 1);
-      queue.enqueue(5, 5);
-      queue.enqueue(3, 3);
+      queue.enqueue({ priority: 1, value: 1 });
+      queue.enqueue({ priority: 5, value: 5 });
+      queue.enqueue({ priority: 3, value: 3 });
 
       expect(queue.dequeue()?.value).toBe(5);
       expect(queue.dequeue()?.value).toBe(3);
@@ -129,8 +129,8 @@ describe('PriorityQueue', () => {
         (a, b) => a.priority - b.priority,
       );
 
-      queue.enqueue('low', 10);
-      queue.enqueue('high', 1);
+      queue.enqueue({ priority: 10, value: 'low' });
+      queue.enqueue({ priority: 1, value: 'high' });
 
       expect(queue.peek()?.value).toBe('high');
       expect(queue.size()).toBe(2); // Size unchanged
@@ -150,7 +150,7 @@ describe('PriorityQueue', () => {
       const queue = new PriorityQueue<number>(
         (a, b) => a.priority - b.priority,
       );
-      queue.enqueue(1, 1);
+      queue.enqueue({ priority: 1, value: 1 });
       expect(queue.isEmpty()).toBe(false);
     });
 
@@ -158,7 +158,7 @@ describe('PriorityQueue', () => {
       const queue = new PriorityQueue<number>(
         (a, b) => a.priority - b.priority,
       );
-      queue.enqueue(1, 1);
+      queue.enqueue({ priority: 1, value: 1 });
       queue.dequeue();
       expect(queue.isEmpty()).toBe(true);
     });
@@ -172,10 +172,10 @@ describe('PriorityQueue', () => {
 
       expect(queue.size()).toBe(0);
 
-      queue.enqueue(1, 1);
+      queue.enqueue({ priority: 1, value: 1 });
       expect(queue.size()).toBe(1);
 
-      queue.enqueue(2, 2);
+      queue.enqueue({ priority: 2, value: 2 });
       expect(queue.size()).toBe(2);
 
       queue.dequeue();
@@ -193,9 +193,9 @@ describe('PriorityQueue', () => {
       );
 
       // Insert in descending order, forcing bubble up
-      queue.enqueue(10, 10);
-      queue.enqueue(5, 5);
-      queue.enqueue(1, 1);
+      queue.enqueue({ priority: 10, value: 10 });
+      queue.enqueue({ priority: 5, value: 5 });
+      queue.enqueue({ priority: 1, value: 1 });
 
       expect(queue.dequeue()?.value).toBe(1);
     });
@@ -205,9 +205,9 @@ describe('PriorityQueue', () => {
         (a, b) => a.priority - b.priority,
       );
 
-      queue.enqueue(1, 1);
-      queue.enqueue(3, 3);
-      queue.enqueue(5, 5);
+      queue.enqueue({ priority: 1, value: 1 });
+      queue.enqueue({ priority: 3, value: 3 });
+      queue.enqueue({ priority: 5, value: 5 });
 
       queue.dequeue(); // Remove 1, should bubble down
       expect(queue.dequeue()?.value).toBe(3);
@@ -218,9 +218,9 @@ describe('PriorityQueue', () => {
         (a, b) => a.priority - b.priority,
       );
 
-      queue.enqueue(1, 1);
-      queue.enqueue(5, 5);
-      queue.enqueue(3, 3);
+      queue.enqueue({ priority: 1, value: 1 });
+      queue.enqueue({ priority: 5, value: 5 });
+      queue.enqueue({ priority: 3, value: 3 });
 
       queue.dequeue(); // Remove 1, should bubble down
       expect(queue.dequeue()?.value).toBe(3);
@@ -233,7 +233,7 @@ describe('PriorityQueue', () => {
 
       // Create a larger heap to test multiple levels of bubble down
       for (let i = 1; i <= 10; i++) {
-        queue.enqueue(i, i);
+        queue.enqueue({ priority: i, value: i });
       }
 
       // Remove all items and verify order
@@ -249,9 +249,9 @@ describe('PriorityQueue', () => {
         (a, b) => a.priority - b.priority,
       );
 
-      queue.enqueue(1, 1);
+      queue.enqueue({ priority: 1, value: 1 });
       queue.dequeue();
-      queue.enqueue(2, 2);
+      queue.enqueue({ priority: 2, value: 2 });
 
       expect(queue.dequeue()?.value).toBe(2);
     });
@@ -264,8 +264,8 @@ describe('PriorityQueue', () => {
 
       const queue = new PriorityQueue<Task>((a, b) => a.priority - b.priority);
 
-      queue.enqueue({ id: 1, name: 'Low' }, 10);
-      queue.enqueue({ id: 2, name: 'High' }, 1);
+      queue.enqueue({ priority: 10, value: { id: 1, name: 'Low' } });
+      queue.enqueue({ priority: 1, value: { id: 2, name: 'High' } });
 
       expect(queue.dequeue()?.value.name).toBe('High');
       expect(queue.dequeue()?.value.name).toBe('Low');

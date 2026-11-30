@@ -35,10 +35,10 @@ const run = async () => {
 
   for (const [index, { day, filename }] of puzzleFiles.entries()) {
     const { runTasks } = await import(path.join(puzzlesPath, filename));
-    logPuzzleDay(day, index === 0);
-    const before = performance.now();
+    logPuzzleDay({ day, isFirst: index === 0 });
+    const dayStartedAt = performance.now();
     await runTasks();
-    logTime(before, day);
+    logTime({ day, dayStartedAt });
   }
 
   // Finish up with nice message

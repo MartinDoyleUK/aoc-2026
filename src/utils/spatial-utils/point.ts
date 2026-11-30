@@ -2,6 +2,13 @@ import { parseColRow } from './col-row.ts';
 import { type ColRow } from './spatial-types.ts';
 import { CARDINAL_VECTORS, Vector } from './vector.ts';
 
+type ApplyVectorOptions = {
+  /**
+   * `true` subtracts the vector instead of adding it (default `false`).
+   */
+  reverse?: boolean;
+};
+
 /**
  * Immutable 2D point, addressed by `{ row, col }`.
  *
@@ -114,12 +121,17 @@ export class Point {
   /**
    * Move the point by a vector.
    * @param vector - The vector to apply.
-   * @param reverse - When `true`, subtract the vector instead.
+   * @param options - Optional settings.
+   * @param options.reverse - When `true`, subtract the vector instead.
    * @returns A new translated `Point`.
    * @example
    * new Point({ row: 1, col: 1 }).applyVector(new Vector({ row: 0, col: 2 })); // => Point(1,3)
+   * new Point({ row: 1, col: 1 }).applyVector(new Vector({ row: 0, col: 2 }), { reverse: true }); // => Point(1,-1)
    */
-  public applyVector(vector: Vector, reverse = false): Point {
+  public applyVector(
+    vector: Vector,
+    { reverse = false }: ApplyVectorOptions = {},
+  ): Point {
     const newCol = reverse ? this.#col - vector.col : this.#col + vector.col;
     const newRow = reverse ? this.#row - vector.row : this.#row + vector.row;
 

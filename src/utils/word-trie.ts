@@ -27,31 +27,36 @@ export class WordTrie {
   }
 
   /**
-   * Add a string to the trie.
-   * @param word - The string to add. Every prefix of it then {@link WordTrie.exists}.
-   * @param isWord - `true` (the default) records it as a whole word. `false` adds it as a prefix only. A string that is already a word stays a word.
+   * Add a word to the trie.
+   * @param word - The word to add. Every prefix of it then {@link WordTrie.exists}.
    * @example
    * trie.insert('cart');
    * trie.isWord('cart'); // => true
    * trie.isWord('car'); // => false, only a prefix
    * trie.exists('car'); // => true
    */
-  insert(word: string, isWord = true): void {
-    let node = this.root;
-    for (const letter of word) {
-      if (!node.children[letter]) {
-        node.children[letter] = new TrieNode();
-      }
-
-      node = node.children[letter];
-    }
+  insert(word: string): void {
+    const node = this.addPath(word);
 
     // The flag and the count change together, and only ever from "not a
     // word" to "word", so numWords always equals the number of flagged nodes.
-    if (isWord && !node.isWord) {
+    if (!node.isWord) {
       node.isWord = true;
       this.count++;
     }
+  }
+
+  /**
+   * Add a prefix to the trie without making it a word. A string that is
+   * already a word stays a word.
+   * @param prefix - The prefix to add. It and every prefix of it then {@link WordTrie.exists}.
+   * @example
+   * trie.insertPrefix('un');
+   * trie.exists('un'); // => true
+   * trie.isWord('un'); // => false
+   */
+  insertPrefix(prefix: string): void {
+    this.addPath(prefix);
   }
 
   isWord(word: string): boolean {
@@ -65,5 +70,20 @@ export class WordTrie {
     }
 
     return node.isWord;
+  }
+
+  // Walk down the trie letter by letter, adding any missing nodes, and return
+  // the node for the last letter
+  private addPath(text: string): TrieNode {
+    let node = this.root;
+    for (const letter of text) {
+      if (!node.children[letter]) {
+        node.children[letter] = new TrieNode();
+      }
+
+      node = node.children[letter];
+    }
+
+    return node;
   }
 }

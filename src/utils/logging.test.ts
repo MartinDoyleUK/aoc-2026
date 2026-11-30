@@ -19,26 +19,26 @@ describe('logging functions', () => {
 
   describe('logPuzzleDay()', () => {
     it('should log puzzle day with ordinal words', () => {
-      logPuzzleDay('1');
+      logPuzzleDay({ day: '1' });
       expect(console.info).toHaveBeenCalledWith(
         expect.stringContaining('first'),
       );
     });
 
     it('should log puzzle day for double-digit day', () => {
-      logPuzzleDay('25');
+      logPuzzleDay({ day: '25' });
       expect(console.info).toHaveBeenCalledWith(
         expect.stringContaining('twenty-fifth'),
       );
     });
 
     it('should not add blank line when isFirst is true', () => {
-      logPuzzleDay('1', true);
+      logPuzzleDay({ day: '1', isFirst: true });
       expect(console.info).toHaveBeenCalledTimes(1);
     });
 
     it('should add blank line when isFirst is false', () => {
-      logPuzzleDay('1', false);
+      logPuzzleDay({ day: '1', isFirst: false });
       expect(console.info).toHaveBeenCalledTimes(2);
       expect(console.info).toHaveBeenNthCalledWith(1, '');
     });
@@ -155,7 +155,7 @@ describe('logging functions', () => {
 
   describe('logTime()', () => {
     it('should log time taken for a day', () => {
-      logTime(0, '5');
+      logTime({ day: '5', dayStartedAt: 0 });
       expect(console.info).toHaveBeenCalledWith(
         expect.stringContaining('five'),
       );

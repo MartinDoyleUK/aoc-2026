@@ -10,19 +10,21 @@ describe('WordTrie', () => {
     });
   });
 
-  describe('insert', () => {
+  describe('insertPrefix', () => {
     it('should insert a prefix without marking as word', () => {
       const trie = new WordTrie();
-      trie.insert('hello', false);
+      trie.insertPrefix('hello');
 
       expect(trie.exists('hello')).toBe(true);
       expect(trie.isWord('hello')).toBe(false);
       expect(trie.numWords).toBe(0);
     });
+  });
 
+  describe('insert', () => {
     it('should insert a word and mark it as a word', () => {
       const trie = new WordTrie();
-      trie.insert('hello', true);
+      trie.insert('hello');
 
       expect(trie.exists('hello')).toBe(true);
       expect(trie.isWord('hello')).toBe(true);
@@ -31,9 +33,9 @@ describe('WordTrie', () => {
 
     it('should insert multiple words', () => {
       const trie = new WordTrie();
-      trie.insert('cat', true);
-      trie.insert('car', true);
-      trie.insert('card', true);
+      trie.insert('cat');
+      trie.insert('car');
+      trie.insert('card');
 
       expect(trie.isWord('cat')).toBe(true);
       expect(trie.isWord('car')).toBe(true);
@@ -43,8 +45,8 @@ describe('WordTrie', () => {
 
     it('should handle words that share prefixes', () => {
       const trie = new WordTrie();
-      trie.insert('test', true);
-      trie.insert('testing', true);
+      trie.insert('test');
+      trie.insert('testing');
 
       expect(trie.isWord('test')).toBe(true);
       expect(trie.isWord('testing')).toBe(true);
@@ -55,8 +57,8 @@ describe('WordTrie', () => {
 
     it('should handle single character words', () => {
       const trie = new WordTrie();
-      trie.insert('a', true);
-      trie.insert('I', true);
+      trie.insert('a');
+      trie.insert('I');
 
       expect(trie.isWord('a')).toBe(true);
       expect(trie.isWord('I')).toBe(true);
@@ -65,7 +67,7 @@ describe('WordTrie', () => {
 
     it('should handle empty string', () => {
       const trie = new WordTrie();
-      trie.insert('', true);
+      trie.insert('');
 
       expect(trie.isWord('')).toBe(true);
       expect(trie.numWords).toBe(1);
@@ -75,7 +77,7 @@ describe('WordTrie', () => {
   describe('exists', () => {
     it('should return true for existing prefix', () => {
       const trie = new WordTrie();
-      trie.insert('hello', true);
+      trie.insert('hello');
 
       expect(trie.exists('h')).toBe(true);
       expect(trie.exists('he')).toBe(true);
@@ -86,7 +88,7 @@ describe('WordTrie', () => {
 
     it('should return false for non-existing prefix', () => {
       const trie = new WordTrie();
-      trie.insert('hello', true);
+      trie.insert('hello');
 
       expect(trie.exists('world')).toBe(false);
       expect(trie.exists('hi')).toBe(false);
@@ -95,7 +97,7 @@ describe('WordTrie', () => {
 
     it('should return true for prefix that is not a word', () => {
       const trie = new WordTrie();
-      trie.insert('hello', true);
+      trie.insert('hello');
 
       expect(trie.exists('hel')).toBe(true);
       expect(trie.isWord('hel')).toBe(false);
@@ -110,8 +112,8 @@ describe('WordTrie', () => {
   describe('isWord', () => {
     it('should return true for inserted words', () => {
       const trie = new WordTrie();
-      trie.insert('cat', true);
-      trie.insert('dog', true);
+      trie.insert('cat');
+      trie.insert('dog');
 
       expect(trie.isWord('cat')).toBe(true);
       expect(trie.isWord('dog')).toBe(true);
@@ -119,7 +121,7 @@ describe('WordTrie', () => {
 
     it('should return false for prefixes that are not words', () => {
       const trie = new WordTrie();
-      trie.insert('testing', true);
+      trie.insert('testing');
 
       expect(trie.isWord('test')).toBe(false);
       expect(trie.isWord('tes')).toBe(false);
@@ -128,7 +130,7 @@ describe('WordTrie', () => {
 
     it('should return false for non-existing strings', () => {
       const trie = new WordTrie();
-      trie.insert('hello', true);
+      trie.insert('hello');
 
       expect(trie.isWord('world')).toBe(false);
       expect(trie.isWord('helloworld')).toBe(false);
@@ -136,8 +138,8 @@ describe('WordTrie', () => {
 
     it('should distinguish between prefix and word', () => {
       const trie = new WordTrie();
-      trie.insert('test', false); // Insert as prefix only
-      trie.insert('testing', true); // Insert as word
+      trie.insertPrefix('test');
+      trie.insert('testing');
 
       expect(trie.exists('test')).toBe(true);
       expect(trie.isWord('test')).toBe(false);
@@ -148,34 +150,26 @@ describe('WordTrie', () => {
   describe('numWords', () => {
     it('should count only words, not prefixes', () => {
       const trie = new WordTrie();
-      trie.insert('hel', false);
-      trie.insert('hello', true);
-      trie.insert('help', true);
+      trie.insertPrefix('hel');
+      trie.insert('hello');
+      trie.insert('help');
 
       expect(trie.numWords).toBe(2);
     });
 
     it('should not increment count for prefixes', () => {
       const trie = new WordTrie();
-      trie.insert('a', false);
-      trie.insert('ab', false);
-      trie.insert('abc', false);
+      trie.insertPrefix('a');
+      trie.insertPrefix('ab');
+      trie.insertPrefix('abc');
 
       expect(trie.numWords).toBe(0);
     });
 
     it('should keep a word as a word when it is inserted again as a prefix', () => {
       const trie = new WordTrie();
-      trie.insert('test', true);
-      trie.insert('test', false);
-
-      expect(trie.isWord('test')).toBe(true);
-      expect(trie.numWords).toBe(1);
-    });
-
-    it('should mark an inserted string as a word by default', () => {
-      const trie = new WordTrie();
       trie.insert('test');
+      trie.insertPrefix('test');
 
       expect(trie.isWord('test')).toBe(true);
       expect(trie.numWords).toBe(1);
@@ -183,8 +177,8 @@ describe('WordTrie', () => {
 
     it('should handle updating existing word', () => {
       const trie = new WordTrie();
-      trie.insert('test', true);
-      trie.insert('test', true); // Insert again
+      trie.insert('test');
+      trie.insert('test'); // Insert again
 
       // Should only count once, even if inserted multiple times
       expect(trie.numWords).toBe(1);
@@ -197,7 +191,7 @@ describe('WordTrie', () => {
       const words = ['apple', 'app', 'apply', 'application', 'banana', 'band'];
 
       for (const word of words) {
-        trie.insert(word, true);
+        trie.insert(word);
       }
 
       expect(trie.numWords).toBe(words.length);
@@ -218,12 +212,12 @@ describe('WordTrie', () => {
       const trie = new WordTrie();
 
       // Insert prefixes first
-      trie.insert('uni', false);
-      trie.insert('univ', false);
-      trie.insert('unive', false);
+      trie.insertPrefix('uni');
+      trie.insertPrefix('univ');
+      trie.insertPrefix('unive');
 
       // Then insert complete word
-      trie.insert('university', true);
+      trie.insert('university');
 
       expect(trie.exists('uni')).toBe(true);
       expect(trie.isWord('uni')).toBe(false);

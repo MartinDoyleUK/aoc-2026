@@ -228,12 +228,14 @@ describe('Grid', () => {
   describe('traverse()', () => {
     it('should perform BFS traversal', () => {
       const visited: Point[] = [];
-      grid.traverse(new Point({ col: 0, row: 0 }), 'bfs', {
+      grid.traverse({
         multipath: false,
         onVisit: ({ thisPointAndValue }) => {
           visited.push(thisPointAndValue.point);
           return { abort: false, visitNeighbours: true };
         },
+        start: new Point({ col: 0, row: 0 }),
+        traversalType: 'bfs',
       });
       expect(visited.length).toBeGreaterThan(0);
       expect(visited[0]!.row).toBe(0);
@@ -242,80 +244,92 @@ describe('Grid', () => {
 
     it('should perform DFS traversal', () => {
       const visited: Point[] = [];
-      grid.traverse(new Point({ col: 0, row: 0 }), 'dfs', {
+      grid.traverse({
         multipath: false,
         onVisit: ({ thisPointAndValue }) => {
           visited.push(thisPointAndValue.point);
           return { abort: false, visitNeighbours: true };
         },
+        start: new Point({ col: 0, row: 0 }),
+        traversalType: 'dfs',
       });
       expect(visited.length).toBeGreaterThan(0);
     });
 
     it('should abort traversal when requested', () => {
       const visited: Point[] = [];
-      grid.traverse(new Point({ col: 0, row: 0 }), 'bfs', {
+      grid.traverse({
         multipath: false,
         onVisit: ({ thisPointAndValue }) => {
           visited.push(thisPointAndValue.point);
           return { abort: true, visitNeighbours: false };
         },
+        start: new Point({ col: 0, row: 0 }),
+        traversalType: 'bfs',
       });
       expect(visited.length).toBe(1);
     });
 
     it('should not visit neighbours when visitNeighbours is false', () => {
       const visited: Point[] = [];
-      grid.traverse(new Point({ col: 0, row: 0 }), 'bfs', {
+      grid.traverse({
         multipath: false,
         onVisit: ({ thisPointAndValue }) => {
           visited.push(thisPointAndValue.point);
           return { abort: false, visitNeighbours: false };
         },
+        start: new Point({ col: 0, row: 0 }),
+        traversalType: 'bfs',
       });
       expect(visited.length).toBe(1);
     });
 
     it('should use custom directions', () => {
       const visited: Point[] = [];
-      grid.traverse(new Point({ col: 1, row: 1 }), 'bfs', {
+      grid.traverse({
         directions: [VECTORS.N, VECTORS.S],
         multipath: false,
         onVisit: ({ thisPointAndValue }) => {
           visited.push(thisPointAndValue.point);
           return { abort: false, visitNeighbours: true };
         },
+        start: new Point({ col: 1, row: 1 }),
+        traversalType: 'bfs',
       });
       expect(visited.length).toBe(3); // center, north, south
     });
 
     it('should handle multipath traversal', () => {
       const visited: Point[] = [];
-      grid.traverse(new Point({ col: 0, row: 0 }), 'bfs', {
+      grid.traverse({
         multipath: true,
         onVisit: ({ thisPointAndValue }) => {
           visited.push(thisPointAndValue.point);
           return { abort: visited.length >= 5, visitNeighbours: true };
         },
+        start: new Point({ col: 0, row: 0 }),
+        traversalType: 'bfs',
       });
       expect(visited.length).toBe(5);
     });
 
     it('should provide path information in visit', () => {
       let pathLength = 0;
-      grid.traverse(new Point({ col: 0, row: 0 }), 'bfs', {
+      grid.traverse({
         multipath: false,
         onVisit: ({ path }) => {
           pathLength = Math.max(pathLength, path.length);
           return { abort: false, visitNeighbours: true };
         },
+        start: new Point({ col: 0, row: 0 }),
+        traversalType: 'bfs',
       });
       expect(pathLength).toBeGreaterThan(0);
     });
 
     it('should report the route taken to each point, start first', () => {
       const routes = new Map<string, string[]>();
-      grid.traverse(new Point({ col: 0, row: 0 }), 'bfs', {
+      grid.traverse({
         multipath: false,
         onVisit: ({ path, thisPointAndValue }) => {
           routes.set(
@@ -324,6 +338,8 @@ describe('Grid', () => {
           );
           return { abort: false, visitNeighbours: true };
         },
+        start: new Point({ col: 0, row: 0 }),
+        traversalType: 'bfs',
       });
 
       expect(routes.get('0,0')).toEqual([]);
@@ -333,7 +349,7 @@ describe('Grid', () => {
     });
 
     it('should report the same points in thisPathVisited as in path', () => {
-      grid.traverse(new Point({ col: 0, row: 0 }), 'dfs', {
+      grid.traverse({
         multipath: false,
         onVisit: ({ path, thisPathVisited }) => {
           expect([...thisPathVisited]).toEqual(
@@ -341,12 +357,14 @@ describe('Grid', () => {
           );
           return { abort: false, visitNeighbours: true };
         },
+        start: new Point({ col: 0, row: 0 }),
+        traversalType: 'dfs',
       });
     });
 
     it('should never let a multipath route cross itself', () => {
       let routesSeen = 0;
-      grid.traverse(new Point({ col: 0, row: 0 }), 'dfs', {
+      grid.traverse({
         multipath: true,
         onVisit: ({ path, thisPointAndValue }) => {
           routesSeen++;
@@ -357,6 +375,8 @@ describe('Grid', () => {
           expect(new Set(route).size).toBe(route.length);
           return { abort: false, visitNeighbours: true };
         },
+        start: new Point({ col: 0, row: 0 }),
+        traversalType: 'dfs',
       });
 
       // Far more routes than the nine points: each point is reached many ways
@@ -374,17 +394,15 @@ describe('Grid', () => {
         );
 
         let visits = 0;
-        const context = largeGrid.traverse(
-          new Point({ col: 0, row: 0 }),
-          traversalType,
-          {
-            multipath: false,
-            onVisit: () => {
-              visits++;
-              return { abort: false, visitNeighbours: true };
-            },
+        const context = largeGrid.traverse({
+          multipath: false,
+          onVisit: () => {
+            visits++;
+            return { abort: false, visitNeighbours: true };
           },
-        );
+          start: new Point({ col: 0, row: 0 }),
+          traversalType,
+        });
 
         expect(visits).toBe(size * size);
         expect(context.globalVisited.size).toBe(size * size);
@@ -392,9 +410,11 @@ describe('Grid', () => {
     );
 
     it('should track global visited in context', () => {
-      const context = grid.traverse(new Point({ col: 0, row: 0 }), 'bfs', {
+      const context = grid.traverse({
         multipath: false,
         onVisit: () => ({ abort: false, visitNeighbours: true }),
+        start: new Point({ col: 0, row: 0 }),
+        traversalType: 'bfs',
       });
       expect(context.globalVisited.size).toBeGreaterThan(0);
     });
@@ -404,22 +424,26 @@ describe('Grid', () => {
       const visitedWithSkip: string[] = [];
       const visitedWithoutSkip: string[] = [];
 
-      ragged.traverse(new Point({ col: 0, row: 0 }), 'bfs', {
+      ragged.traverse({
         multipath: false,
         onVisit: ({ thisPointAndValue }) => {
           visitedWithSkip.push(thisPointAndValue.point.toString());
           return { abort: false, visitNeighbours: true };
         },
         skipEmpty: true,
+        start: new Point({ col: 0, row: 0 }),
+        traversalType: 'bfs',
       });
 
-      ragged.traverse(new Point({ col: 0, row: 0 }), 'bfs', {
+      ragged.traverse({
         multipath: false,
         onVisit: ({ thisPointAndValue }) => {
           visitedWithoutSkip.push(thisPointAndValue.point.toString());
           return { abort: false, visitNeighbours: true };
         },
         skipEmpty: false,
+        start: new Point({ col: 0, row: 0 }),
+        traversalType: 'bfs',
       });
 
       expect(visitedWithSkip).not.toContain('1,1');
@@ -431,13 +455,15 @@ describe('Grid', () => {
       let visitCount = 0;
 
       // Start at an empty cell (row 1, col 1 doesn't exist)
-      ragged.traverse(new Point({ col: 1, row: 1 }), 'bfs', {
+      ragged.traverse({
         multipath: false,
         onVisit: () => {
           visitCount++;
           return { abort: false, visitNeighbours: true };
         },
         skipEmpty: true,
+        start: new Point({ col: 1, row: 1 }),
+        traversalType: 'bfs',
       });
 
       expect(visitCount).toBe(0);
@@ -449,15 +475,13 @@ describe('Grid', () => {
         [1, 2, 3],
         [4, 5, 6],
       ]);
-      const context = customGrid.traverse(
-        new Point({ col: 0, row: 0 }),
-        'bfs',
-        {
-          customContext: { customValue: 'test' },
-          multipath: false,
-          onVisit: () => ({ abort: true, visitNeighbours: false }),
-        },
-      );
+      const context = customGrid.traverse({
+        customContext: { customValue: 'test' },
+        multipath: false,
+        onVisit: () => ({ abort: true, visitNeighbours: false }),
+        start: new Point({ col: 0, row: 0 }),
+        traversalType: 'bfs',
+      });
       expect(context.customValue).toBe('test');
       expect(context.globalVisited).toBeDefined();
       expect(context.directions).toBeDefined();
@@ -465,10 +489,12 @@ describe('Grid', () => {
 
     it('should log debug info when debug is true and visitNeighbours is false', () => {
       const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-      grid.traverse(new Point({ col: 0, row: 0 }), 'bfs', {
+      grid.traverse({
         debug: true,
         multipath: false,
         onVisit: () => ({ abort: true, visitNeighbours: false }),
+        start: new Point({ col: 0, row: 0 }),
+        traversalType: 'bfs',
       });
       expect(consoleSpy).toHaveBeenCalled();
       expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('❌'));
@@ -477,10 +503,12 @@ describe('Grid', () => {
 
     it('should log debug info when debug is true and visitNeighbours is true', () => {
       const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-      grid.traverse(new Point({ col: 0, row: 0 }), 'bfs', {
+      grid.traverse({
         debug: true,
         multipath: false,
         onVisit: () => ({ abort: true, visitNeighbours: true }),
+        start: new Point({ col: 0, row: 0 }),
+        traversalType: 'bfs',
       });
       expect(consoleSpy).toHaveBeenCalled();
       expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('✅'));
@@ -489,13 +517,15 @@ describe('Grid', () => {
 
     it('should not revisit points in non-multipath mode', () => {
       const visitCounts = new Map<string, number>();
-      grid.traverse(new Point({ col: 1, row: 1 }), 'bfs', {
+      grid.traverse({
         multipath: false,
         onVisit: ({ thisPointAndValue }) => {
           const key = thisPointAndValue.point.toString();
           visitCounts.set(key, (visitCounts.get(key) ?? 0) + 1);
           return { abort: false, visitNeighbours: true };
         },
+        start: new Point({ col: 1, row: 1 }),
+        traversalType: 'bfs',
       });
       for (const count of visitCounts.values()) {
         expect(count).toBe(1);
@@ -504,12 +534,14 @@ describe('Grid', () => {
 
     it('should respect bounds when visiting neighbours', () => {
       const visited: Point[] = [];
-      grid.traverse(new Point({ col: 0, row: 0 }), 'bfs', {
+      grid.traverse({
         multipath: false,
         onVisit: ({ thisPointAndValue }) => {
           visited.push(thisPointAndValue.point);
           return { abort: false, visitNeighbours: true };
         },
+        start: new Point({ col: 0, row: 0 }),
+        traversalType: 'bfs',
       });
       for (const point of visited) {
         expect(grid.boundsContain(point)).toBe(true);
@@ -571,14 +603,14 @@ describe('set()', () => {
 
   it('should throw when strictBounds is true and point is outside bounds', () => {
     const point = new Point({ col: 10, row: 10 });
-    expect(() => grid.set(point, 42, true)).toThrow(
+    expect(() => grid.set(point, 42, { strictBounds: true })).toThrow(
       'Point 10,10 is out of bounds (grid is 3x3)',
     );
   });
 
   it('should not throw when strictBounds is true and point is inside bounds', () => {
     const point = new Point({ col: 1, row: 1 });
-    expect(() => grid.set(point, 42, true)).not.toThrow();
+    expect(() => grid.set(point, 42, { strictBounds: true })).not.toThrow();
     expect(grid.at(point)).toBe(42);
   });
 

@@ -19,10 +19,19 @@ const describeExpected = (expected: unknown): string =>
 
 /**
  * Log a nicely formatted heading for a given puzzle day.
- * @param day - The day number as a string, e.g. `"1"` or `"25"`.
- * @param isFirst - Whether this is the first day being logged in the current run.
+ * @param args - Which day, and where it falls in the run.
+ * @param args.day - The day number as a string, e.g. `"1"` or `"25"`.
+ * @param args.isFirst - Whether this is the first day being logged in the current run (default `true`). Every later day gets a blank line above its heading.
+ * @example
+ * logPuzzleDay({ day: '03', isFirst: false });
  */
-export const logPuzzleDay = (day: string, isFirst = true) => {
+export const logPuzzleDay = ({
+  day,
+  isFirst = true,
+}: {
+  day: string;
+  isFirst?: boolean;
+}) => {
   const dayWords = numberToWords.toWordsOrdinal(day);
 
   if (!isFirst) {
@@ -112,14 +121,23 @@ export const logAnswer: LogAnswerFunction = ({
 
 /**
  * Log the total time taken to run all tasks for a specific day.
- * @param before - A timestamp from `performance.now()` taken before the day started.
- * @param dayString - The day number as a string, used for human-readable output.
+ * @param args - Which day, and when it started.
+ * @param args.day - The day number as a string, used for human-readable output.
+ * @param args.dayStartedAt - A timestamp from `performance.now()` taken before the day started.
+ * @example
+ * logTime({ day: '03', dayStartedAt: performance.now() });
  */
-export const logTime = (before: number, dayString: string) => {
-  const timeTaken = timeSinceStarted(before);
+export const logTime = ({
+  day,
+  dayStartedAt,
+}: {
+  day: string;
+  dayStartedAt: number;
+}) => {
+  const timeTaken = timeSinceStarted(dayStartedAt);
   console.info(
     chalk.green(
-      `Took ${timeTaken} to run all tasks for day ${numberToWords.toWords(dayString)}`,
+      `Took ${timeTaken} to run all tasks for day ${numberToWords.toWords(day)}`,
     ),
   );
 };

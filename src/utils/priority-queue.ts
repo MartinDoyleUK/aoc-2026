@@ -12,8 +12,8 @@ type Item<T> = {
  * @example
  * // Lowest priority number first (the default), as Dijkstra's algorithm needs
  * const queue = new PriorityQueue<string>();
- * queue.enqueue('far', 10);
- * queue.enqueue('near', 1);
+ * queue.enqueue({ priority: 10, value: 'far' });
+ * queue.enqueue({ priority: 1, value: 'near' });
  * queue.dequeue(); // => { priority: 1, value: 'near' }
  * @example
  * // Highest priority number first
@@ -58,7 +58,14 @@ export class PriorityQueue<TItemType> {
     return minItem;
   }
 
-  public enqueue(value: TItemType, priority: number): void {
+  /**
+   * Add an item to the queue. It takes the same `{ priority, value }` shape
+   * that {@link PriorityQueue.dequeue} hands back.
+   * @param item - The item to add.
+   * @param item.priority - Where the item ranks, as judged by the comparator.
+   * @param item.value - The value to hold.
+   */
+  public enqueue({ priority, value }: Item<TItemType>): void {
     const item: Item<TItemType> = { priority, value };
     this.heap.push(item);
     this.bubbleUp(this.heap.length - 1);

@@ -3,20 +3,26 @@ import { CARDINAL_VECTORS, type Vector, VECTORS } from './vector.ts';
 
 type GridDataMap<TGridData> = Map<number, Map<number, TGridData>>;
 
-type GridTraversalFn<TCustomContext, TGridData> = (
-  startAt: Point,
-  traversalType: 'bfs' | 'dfs',
-  options: {
-    customContext?: TCustomContext;
-    debug?: boolean;
-    directions?: Vector[];
-    multipath: boolean;
-    onVisit: (
-      info: StandardTraversalContext & TCustomContext & VisitInfo<TGridData>,
-    ) => VisitResult;
-    skipEmpty?: boolean;
-  },
-) => StandardTraversalContext & TCustomContext;
+type GridTraversalFn<TCustomContext, TGridData> = (options: {
+  customContext?: TCustomContext;
+  debug?: boolean;
+  directions?: Vector[];
+  multipath: boolean;
+  onVisit: (
+    info: StandardTraversalContext & TCustomContext & VisitInfo<TGridData>,
+  ) => VisitResult;
+  skipEmpty?: boolean;
+  start: Point;
+  traversalType: 'bfs' | 'dfs';
+}) => StandardTraversalContext & TCustomContext;
+
+type SetOptions = {
+  /**
+   * `true` throws when the point is outside the grid instead of growing the
+   * grid to fit it (default `false`).
+   */
+  strictBounds?: boolean;
+};
 
 type PointAndValue<TGridData> = {
   point: Point;
@@ -202,11 +208,19 @@ export class Grid<
    * unless `strictBounds` is `true`, in which case an error is thrown.
    * @param point - The point to set.
    * @param value - The value to store at that point.
-   * @param strictBounds - If `true`, throw an error when the point is out of bounds (default: `false`).
+   * @param options - Optional settings.
+   * @param options.strictBounds - If `true`, throw an error when the point is out of bounds (default: `false`).
    * @throws RangeError if the point has a negative row or column: the grid starts at `0,0` and only grows down and to the right.
    * @throws Error if `strictBounds` is `true` and the point is outside the grid bounds.
+   * @example
+   * grid.set(point, '#'); // grows the grid if the point is outside it
+   * grid.set(point, '#', { strictBounds: true }); // throws instead
    */
-  public set(point: Point, value: TGridData, strictBounds = false): void {
+  public set(
+    point: Point,
+    value: TGridData,
+    { strictBounds = false }: SetOptions = {},
+  ): void {
     if (point.row < 0 || point.col < 0) {
       throw new RangeError(
         `Point ${point.toString()} has a negative coordinate; a grid starts at 0,0`,
@@ -308,9 +322,9 @@ export class Grid<
    * - `thisPathVisited` – a set of points visited on this path (used when `multipath` is `true`),
    * - `globalVisited` – a set of all points visited so far,
    * - `directions` – the vectors used to explore neighbours.
-   * @param startAt - The starting point for traversal.
-   * @param traversalType - `'bfs'` for breadth-first search or `'dfs'` for depth-first search.
-   * @param options - Additional traversal options.
+   * @param options - The traversal to run.
+   * @param options.start - The starting point for traversal.
+   * @param options.traversalType - `'bfs'` for breadth-first search or `'dfs'` for depth-first search.
    * @param options.customContext - Custom context to merge into traversal callbacks.
    * @param options.debug - Whether to log each visit for debugging.
    * @param options.directions - The directions to use when exploring neighbours.
@@ -321,26 +335,26 @@ export class Grid<
    * // Count reachable cells from the top-left corner
    * const grid = linesToNumberGrid(['123', '456']);
    * let count = 0;
-   * grid.traverse(new Point({ row: 0, col: 0 }), 'bfs', {
+   * grid.traverse({
    *   multipath: false,
    *   onVisit: () => {
    *     count++;
    *     return { abort: false, visitNeighbours: true };
    *   },
+   *   start: new Point({ row: 0, col: 0 }),
+   *   traversalType: 'bfs',
    * });
    */
-  public traverse: GridTraversalFn<TTraversalContext, TGridData> = (
-    startAt,
+  public traverse: GridTraversalFn<TTraversalContext, TGridData> = ({
+    customContext = {} as TTraversalContext,
+    debug = false,
+    directions = [VECTORS.N, VECTORS.E, VECTORS.S, VECTORS.W],
+    multipath,
+    onVisit,
+    skipEmpty = false,
+    start,
     traversalType,
-    {
-      customContext = {} as TTraversalContext,
-      debug = false,
-      directions = [VECTORS.N, VECTORS.E, VECTORS.S, VECTORS.W],
-      multipath,
-      onVisit,
-      skipEmpty = false,
-    },
-  ) => {
+  }) => {
     const globalVisited = new Set<string>();
     const standardContext: StandardTraversalContext = {
       directions,
@@ -420,11 +434,11 @@ export class Grid<
     };
 
     const toVisit: TraversalStep<TGridData>[] = [];
-    if (!skipEmpty || this.exists(startAt)) {
+    if (!skipEmpty || this.exists(start)) {
       toVisit.push({
         cameFrom: undefined,
-        key: startAt.toString(),
-        pointAndValue: { point: startAt, value: this.at(startAt) },
+        key: start.toString(),
+        pointAndValue: { point: start, value: this.at(start) },
       });
     }
 

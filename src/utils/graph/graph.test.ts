@@ -56,7 +56,7 @@ describe('Graph', () => {
   describe('add', () => {
     it('should add a child node using parent ID', () => {
       const graph = new Graph('root');
-      graph.add('child', 'root');
+      graph.add({ child: 'child', parent: 'root' });
 
       expect(graph.nodesById.size).toBe(2);
       expect(graph.nodesById.has('child')).toBe(true);
@@ -67,7 +67,7 @@ describe('Graph', () => {
     it('should add a child node using parent node', () => {
       const graph = new Graph('root');
       const rootNode = graph.root;
-      graph.add('child', rootNode);
+      graph.add({ child: 'child', parent: rootNode });
 
       expect(graph.nodesById.size).toBe(2);
       expect(graph.nodesById.has('child')).toBe(true);
@@ -77,9 +77,9 @@ describe('Graph', () => {
 
     it('should add multiple children to a parent', () => {
       const graph = new Graph('root');
-      graph.add('child1', 'root');
-      graph.add('child2', 'root');
-      graph.add('child3', 'root');
+      graph.add({ child: 'child1', parent: 'root' });
+      graph.add({ child: 'child2', parent: 'root' });
+      graph.add({ child: 'child3', parent: 'root' });
 
       expect(graph.nodesById.size).toBe(4);
       expect(graph.root.children).toHaveLength(3);
@@ -87,8 +87,8 @@ describe('Graph', () => {
 
     it('should add grandchildren', () => {
       const graph = new Graph('root');
-      graph.add('child', 'root');
-      graph.add('grandchild', 'child');
+      graph.add({ child: 'child', parent: 'root' });
+      graph.add({ child: 'grandchild', parent: 'child' });
 
       expect(graph.nodesById.size).toBe(3);
       const child = graph.nodesById.get('child');
@@ -98,10 +98,10 @@ describe('Graph', () => {
 
     it('should reuse existing nodes to create DAG structure', () => {
       const graph = new Graph('root');
-      graph.add('A', 'root');
-      graph.add('B', 'root');
-      graph.add('C', 'A'); // First add C as child of A
-      graph.add('C', 'B'); // Then add same C as child of B
+      graph.add({ child: 'A', parent: 'root' });
+      graph.add({ child: 'B', parent: 'root' });
+      graph.add({ child: 'C', parent: 'A' }); // First add C as child of A
+      graph.add({ child: 'C', parent: 'B' }); // Then add same C as child of B
 
       expect(graph.nodesById.size).toBe(4); // root, A, B, C (not 5!)
       const nodeC = graph.nodesById.get('C');
@@ -111,7 +111,7 @@ describe('Graph', () => {
     it('should throw error when parent ID is not found', () => {
       const graph = new Graph('root');
       expect(() => {
-        graph.add('child', 'nonexistent');
+        graph.add({ child: 'child', parent: 'nonexistent' });
       }).toThrow('Cannot add child. Parent not found');
     });
 
@@ -119,28 +119,28 @@ describe('Graph', () => {
       const graph = new Graph('root');
       const orphanNode = new GraphNode('orphan');
       expect(() => {
-        graph.add('child', orphanNode);
+        graph.add({ child: 'child', parent: orphanNode });
       }).toThrow('Cannot add child. Parent not found');
     });
 
     it('should throw when adding an edge that would create a cycle', () => {
       const graph = new Graph('root');
-      graph.add('child', 'root');
+      graph.add({ child: 'child', parent: 'root' });
 
       expect(() => {
-        graph.add('root', 'child');
+        graph.add({ child: 'root', parent: 'child' });
       }).toThrow('would create a cycle');
     });
 
     it('should detect cycles in more complex DAG structures', () => {
       const graph = new Graph('root');
-      graph.add('A', 'root');
-      graph.add('B', 'A');
-      graph.add('C', 'B');
+      graph.add({ child: 'A', parent: 'root' });
+      graph.add({ child: 'B', parent: 'A' });
+      graph.add({ child: 'C', parent: 'B' });
 
       // Try to add an edge from C back to A (would create cycle A -> B -> C -> A)
       expect(() => {
-        graph.add('A', 'C');
+        graph.add({ child: 'A', parent: 'C' });
       }).toThrow('would create a cycle');
     });
 
@@ -148,14 +148,14 @@ describe('Graph', () => {
       // Create diamond: root -> A -> C
       //                       -> B /
       const graph = new Graph('root');
-      graph.add('A', 'root');
-      graph.add('B', 'root');
-      graph.add('C', 'A');
-      graph.add('C', 'B'); // C now reachable from root via both A and B
+      graph.add({ child: 'A', parent: 'root' });
+      graph.add({ child: 'B', parent: 'root' });
+      graph.add({ child: 'C', parent: 'A' });
+      graph.add({ child: 'C', parent: 'B' }); // C now reachable from root via both A and B
 
       // Try to create a cycle by adding root as child of C
       expect(() => {
-        graph.add('root', 'C');
+        graph.add({ child: 'root', parent: 'C' });
       }).toThrow('would create a cycle');
     });
 
@@ -163,16 +163,16 @@ describe('Graph', () => {
       // Create: root -> B -> X -> Z
       //                    -> Y -> Z
       const graph = new Graph('root');
-      graph.add('B', 'root');
-      graph.add('X', 'B');
-      graph.add('Y', 'B');
-      graph.add('Z', 'X');
-      graph.add('Z', 'Y'); // Z reachable from B via two paths
+      graph.add({ child: 'B', parent: 'root' });
+      graph.add({ child: 'X', parent: 'B' });
+      graph.add({ child: 'Y', parent: 'B' });
+      graph.add({ child: 'Z', parent: 'X' });
+      graph.add({ child: 'Z', parent: 'Y' }); // Z reachable from B via two paths
 
       // Try adding root as child of Z, which checks isReachable(Z, root)
       // This traverses from Z and will encounter nodes multiple times
       expect(() => {
-        graph.add('root', 'Z');
+        graph.add({ child: 'root', parent: 'Z' });
       }).toThrow('would create a cycle');
     });
 
@@ -182,19 +182,19 @@ describe('Graph', () => {
       //              -> X
       // E has a diamond pattern below it (both A and B lead to C)
       const graph = new Graph('root');
-      graph.add('E', 'root');
-      graph.add('A', 'E');
-      graph.add('B', 'E');
-      graph.add('C', 'A');
-      graph.add('C', 'B'); // C is reachable from E via two paths
-      graph.add('X', 'root');
+      graph.add({ child: 'E', parent: 'root' });
+      graph.add({ child: 'A', parent: 'E' });
+      graph.add({ child: 'B', parent: 'E' });
+      graph.add({ child: 'C', parent: 'A' });
+      graph.add({ child: 'C', parent: 'B' }); // C is reachable from E via two paths
+      graph.add({ child: 'X', parent: 'root' });
 
       // Try to add E under X
       // This checks isReachable(E, X) - is X reachable from E?
       // X is NOT reachable from E, so we traverse E's entire subgraph
       // During traversal: E -> A -> C, then E -> B -> C (C added twice)
       // When C is popped the second time, it's already visited (else branch hit)
-      graph.add('E', 'X'); // Should succeed - no cycle
+      graph.add({ child: 'E', parent: 'X' }); // Should succeed - no cycle
 
       // Verify E now has two parents
       const nodeE = graph.nodesById.get('E');
@@ -203,13 +203,13 @@ describe('Graph', () => {
 
     it('should handle adding child to child node', () => {
       const graph = new Graph('root');
-      graph.add('child', 'root');
+      graph.add({ child: 'child', parent: 'root' });
       const childNode = graph.nodesById.get('child');
       if (!childNode) {
         throw new Error('Child not found');
       }
 
-      graph.add('grandchild', childNode);
+      graph.add({ child: 'grandchild', parent: childNode });
 
       expect(graph.nodesById.size).toBe(3);
       expect(childNode.children).toHaveLength(1);
@@ -218,7 +218,7 @@ describe('Graph', () => {
 
     it('should maintain bidirectional relationships', () => {
       const graph = new Graph('root');
-      graph.add('child', 'root');
+      graph.add({ child: 'child', parent: 'root' });
 
       const rootNode = graph.root;
       const childNode = graph.nodesById.get('child');
@@ -233,10 +233,10 @@ describe('Graph', () => {
       // root -> A -> C
       //      -> B /
       const graph = new Graph('root');
-      graph.add('A', 'root');
-      graph.add('B', 'root');
-      graph.add('C', 'A');
-      graph.add('C', 'B');
+      graph.add({ child: 'A', parent: 'root' });
+      graph.add({ child: 'B', parent: 'root' });
+      graph.add({ child: 'C', parent: 'A' });
+      graph.add({ child: 'C', parent: 'B' });
 
       expect(graph.nodesById.size).toBe(4);
       const nodeC = graph.nodesById.get('C');
@@ -257,13 +257,13 @@ describe('Graph', () => {
       //    \ / \/
       //     E
       const graph = new Graph('root');
-      graph.add('A', 'root');
-      graph.add('B', 'root');
-      graph.add('C', 'A');
-      graph.add('D', 'A');
-      graph.add('D', 'B');
-      graph.add('E', 'C');
-      graph.add('E', 'D');
+      graph.add({ child: 'A', parent: 'root' });
+      graph.add({ child: 'B', parent: 'root' });
+      graph.add({ child: 'C', parent: 'A' });
+      graph.add({ child: 'D', parent: 'A' });
+      graph.add({ child: 'D', parent: 'B' });
+      graph.add({ child: 'E', parent: 'C' });
+      graph.add({ child: 'E', parent: 'D' });
 
       expect(graph.nodesById.size).toBe(6);
 
@@ -278,9 +278,9 @@ describe('Graph', () => {
   describe('integration with GraphNode', () => {
     it('should work correctly with GraphNode.getChildPaths', () => {
       const graph = new Graph('root');
-      graph.add('A', 'root');
-      graph.add('B', 'A');
-      graph.add('C', 'B');
+      graph.add({ child: 'A', parent: 'root' });
+      graph.add({ child: 'B', parent: 'A' });
+      graph.add({ child: 'C', parent: 'B' });
 
       const paths = graph.root.getChildPaths();
       expect(paths).toEqual([['root', 'A', 'B', 'C']]);
@@ -290,7 +290,7 @@ describe('Graph', () => {
       const graph = new Graph('root');
       expect(graph.root.hasChildren()).toBe(false);
 
-      graph.add('child', 'root');
+      graph.add({ child: 'child', parent: 'root' });
       expect(graph.root.hasChildren()).toBe(true);
     });
   });
@@ -299,27 +299,27 @@ describe('Graph', () => {
     it('should handle empty string IDs', () => {
       const graph = new Graph('');
       expect(graph.root.id).toBe('');
-      graph.add('child', '');
+      graph.add({ child: 'child', parent: '' });
       expect(graph.nodesById.size).toBe(2);
     });
 
     it('should handle null as an ID', () => {
       const graph = new Graph<null | string>(null);
       expect(graph.root.id).toBe(null);
-      graph.add('child', null);
+      graph.add({ child: 'child', parent: null });
       expect(graph.nodesById.size).toBe(2);
     });
 
     it('should handle undefined as an ID', () => {
       const graph = new Graph<string | undefined>(undefined);
       expect(graph.root.id).toBe(undefined);
-      graph.add('child', undefined);
+      graph.add({ child: 'child', parent: undefined });
       expect(graph.nodesById.size).toBe(2);
     });
 
     it('should return a ReadonlyMap type for nodesById', () => {
       const graph = new Graph('root');
-      graph.add('A', 'root');
+      graph.add({ child: 'A', parent: 'root' });
 
       const nodesById = graph.nodesById;
 

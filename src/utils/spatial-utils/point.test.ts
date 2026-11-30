@@ -156,7 +156,7 @@ describe('Point', () => {
     it('should apply vector in reverse', () => {
       const point = new Point({ col: 5, row: 10 });
       const vector = new Vector({ col: 2, row: 3 });
-      const result = point.applyVector(vector, true);
+      const result = point.applyVector(vector, { reverse: true });
       expect(result.col).toBe(3);
       expect(result.row).toBe(7);
     });

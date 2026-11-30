@@ -40,11 +40,22 @@ export class Graph<TId> {
    * Adds a child node to a parent node in the graph.
    * If the child node already exists in the graph, it will be reused (creating a DAG structure
    * where the child has multiple parents). If it doesn't exist, a new node will be created.
-   * @param childId - The identifier for the child node
-   * @param parent - Either the parent node itself or its identifier
-   * @throws {Error} If the parent node is not found in the graph
+   * @param args - The connection to make.
+   * @param args.child - The identifier for the child node
+   * @param args.parent - Either the parent node itself or its identifier
+   * @throws {Error} If the parent node is not found in the graph, or if adding the child would create a cycle
+   * @example
+   * const graph = new Graph('root');
+   * graph.add({ child: 'a', parent: 'root' });
+   * graph.add({ child: 'b', parent: 'a' });
    */
-  public add(childId: TId, parent: GraphNode<TId> | TId): void {
+  public add({
+    child: childId,
+    parent,
+  }: {
+    child: TId;
+    parent: GraphNode<TId> | TId;
+  }): void {
     const parentNode = this.getNode(parent);
     if (!parentNode) {
       throw new Error(
