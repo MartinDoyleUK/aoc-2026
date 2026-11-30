@@ -160,14 +160,14 @@ export class Point {
   }
 
   /**
-   * Get all neighbouring points in the given directions.
+   * Get all neighbouring points in the given directions. Note that it does not check for the validity of the points returned.
    * @param directions - The directions to check (defaults to cardinal directions).
    * @returns An array of adjacent points.
    * @example
    * const p = new Point({ row: 1, col: 1 });
-   * p.neighbours(); // => [Point(0,1), Point(1,2), Point(2,1), Point(1,0)]
+   * p.getNeighbours(); // => [Point(0,1), Point(1,2), Point(2,1), Point(1,0)]
    */
-  public neighbours(directions: Vector[] = CARDINAL_VECTORS): Point[] {
+  public getNeighbours(directions: Vector[] = CARDINAL_VECTORS): Point[] {
     return directions.map((dir) => this.applyVector(dir));
   }
 

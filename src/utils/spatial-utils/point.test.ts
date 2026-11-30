@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { Point } from './point.ts';
-import { Vector } from './vector.ts';
+import { ALL_VECTORS, Vector } from './vector.ts';
 
 describe('Point', () => {
   describe('constructor', () => {
@@ -193,15 +193,30 @@ describe('Point', () => {
     });
   });
 
-  describe('neighbours()', () => {
+  describe('getNeighbours()', () => {
     it('should return cardinal neighbours in order N,E,S,W by default', () => {
       const point = new Point({ col: 2, row: 2 });
-      const neighbours = point.neighbours();
+      const neighbours = point.getNeighbours();
       expect(neighbours.map((p) => p.toString())).toEqual([
         '1,2',
         '2,3',
         '3,2',
         '2,1',
+      ]);
+    });
+
+    it('should return all neighbours if specified', () => {
+      const point = new Point({ col: 2, row: 2 });
+      const neighbours = point.getNeighbours(ALL_VECTORS);
+      expect(neighbours.map((p) => p.toString())).toEqual([
+        '1,2',
+        '2,3',
+        '3,2',
+        '2,1',
+        '1,3',
+        '3,3',
+        '3,1',
+        '1,1',
       ]);
     });
   });

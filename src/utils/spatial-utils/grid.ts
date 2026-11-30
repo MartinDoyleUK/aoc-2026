@@ -1,5 +1,5 @@
 import { Point } from './point.ts';
-import { type Vector, VECTORS } from './vector.ts';
+import { CARDINAL_VECTORS, type Vector, VECTORS } from './vector.ts';
 
 type GridDataMap<TGridData> = Map<number, Map<number, TGridData>>;
 
@@ -174,7 +174,7 @@ export class Grid<
    * Get all valid neighbours of a point in the specified directions.
    * Only neighbours that fall within the grid bounds are returned.
    * @param point - The point whose neighbours to retrieve.
-   * @param directions - The directional vectors to check (e.g., cardinal or diagonal directions).
+   * @param directions - The directional vectors to check (e.g., cardinal or diagonal directions) - defaults to cardinal if not supplied.
    * @returns An array of neighbour points and their values, filtered to only include points within bounds.
    * @example
    * const neighbours = grid.getNeighbours(
@@ -184,9 +184,9 @@ export class Grid<
    */
   public getNeighbours(
     point: Point,
-    directions: Vector[],
+    directions: Vector[] = CARDINAL_VECTORS,
   ): PointAndValue<TGridData>[] {
-    const neighbourPoints = point.neighbours(directions);
+    const neighbourPoints = point.getNeighbours(directions);
     const validPoints = neighbourPoints.filter((nextPoint) =>
       this.boundsContain(nextPoint),
     );

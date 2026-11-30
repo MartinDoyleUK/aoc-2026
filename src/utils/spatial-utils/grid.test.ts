@@ -85,14 +85,9 @@ describe('Grid', () => {
   });
 
   describe('getNeighbours()', () => {
-    it('should return all cardinal neighbours for center point', () => {
+    it('should return all cardinal neighbours for center point by default', () => {
       const point = new Point({ col: 1, row: 1 });
-      const neighbours = grid.getNeighbours(point, [
-        VECTORS.N,
-        VECTORS.E,
-        VECTORS.S,
-        VECTORS.W,
-      ]);
+      const neighbours = grid.getNeighbours(point);
 
       expect(neighbours).toHaveLength(4);
       expect(neighbours.map((n) => n.value)).toEqual([2, 6, 8, 4]);
