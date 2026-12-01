@@ -9,7 +9,7 @@ const data = getDataForPuzzle(import.meta.url);
 // Run task one
 const runOne = () => {
   const taskStartedAt = performance.now();
-  const dataToUse = USE_TEST_DATA ? data.TEST1 : data.REAL;
+  const dataToUse = USE_TEST_DATA ? data.TEST1 : data.REAL1;
   const lines = parseLines(dataToUse);
 
   logAnswer({
@@ -23,7 +23,7 @@ const runOne = () => {
 // Run task two
 const runTwo = () => {
   const taskStartedAt = performance.now();
-  const dataToUse = USE_TEST_DATA ? data.TEST2 : data.REAL;
+  const dataToUse = USE_TEST_DATA ? data.TEST2 : data.REAL2;
   const lines = parseLines(dataToUse);
 
   logAnswer({

@@ -25,7 +25,8 @@ If you cloned without `--recurse-submodules`, run `pnpm sub:init` to fetch the i
 > <rootDir>
 >  └─ inputs
 >    └─ 01
->      ├─ data.txt
+>      ├─ data-01.txt
+>      ├─ data-02.txt
 >      ├─ test-data-01.txt
 >      └─ test-data-02.txt
 > ```

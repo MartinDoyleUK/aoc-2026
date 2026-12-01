@@ -11,27 +11,33 @@ describe('getDataForPuzzle()', () => {
     vi.clearAllMocks();
   });
 
-  it('should read puzzle data files for a given day', () => {
+  it('should read the real and test data for each part of a given day', () => {
     const mockReadFileSync = vi.mocked(fs.readFileSync);
-    mockReadFileSync.mockReturnValueOnce('real data');
+    mockReadFileSync.mockReturnValueOnce('real data 1');
+    mockReadFileSync.mockReturnValueOnce('real data 2');
     mockReadFileSync.mockReturnValueOnce('test data 1');
     mockReadFileSync.mockReturnValueOnce('test data 2');
 
     const result = getDataForPuzzle('file:///path/to/puzzles/01.js');
 
     expect(result).toEqual({
-      REAL: 'real data',
+      REAL1: 'real data 1',
+      REAL2: 'real data 2',
       TEST1: 'test data 1',
       TEST2: 'test data 2',
     });
 
-    expect(mockReadFileSync).toHaveBeenCalledTimes(3);
+    expect(mockReadFileSync).toHaveBeenCalledTimes(4);
     expect(mockReadFileSync).toHaveBeenCalledWith(
       expect.stringContaining('01'),
       'utf8',
     );
     expect(mockReadFileSync).toHaveBeenCalledWith(
-      expect.stringContaining('data.txt'),
+      expect.stringMatching(/[/\\]data-01\.txt$/u),
+      'utf8',
+    );
+    expect(mockReadFileSync).toHaveBeenCalledWith(
+      expect.stringMatching(/[/\\]data-02\.txt$/u),
       'utf8',
     );
     expect(mockReadFileSync).toHaveBeenCalledWith(
