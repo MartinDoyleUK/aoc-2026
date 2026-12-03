@@ -66,10 +66,6 @@ const runTwo = () => {
   const lines = parseLines(dataToUse);
   const ROW_LENGTH = lines[0]!.length;
 
-  console.log(`
-=== PART TWO ===
-`);
-
   const treesMap = new Map<number, number[]>();
   for (let row = 0; row < lines.length; row++) {
     const line = lines[row]!;
@@ -83,26 +79,13 @@ const runTwo = () => {
     treesMap.set(row, treesOnRow);
   }
 
-  const showDebug = false;
-
   let numSquares = 0;
-  let c4counter = 0;
   for (const [corner4row, nextRow] of treesMap.entries()) {
     for (const corner4col of nextRow) {
       const maxRotation = Math.max(0, ROW_LENGTH - corner4col - 1);
       const corner3minRow = Math.max(1, corner4row - maxRotation);
 
-      showDebug &&
-        console.log('01', {
-          c4counter: ++c4counter,
-          corner4row,
-          corner4col,
-          maxRotation,
-          corner3minRow,
-        });
-
       if (corner4row < corner3minRow) {
-        showDebug && console.log('⚠️  corner4row < corner3minRow');
         continue;
       }
 
@@ -110,13 +93,9 @@ const runTwo = () => {
         const corner3rowIdx = corner4row - rotation;
         const corner3row = treesMap.get(corner3rowIdx);
 
-        showDebug && console.log('02', { corner3rowIdx, corner3row });
-
         if (corner3row) {
           for (const corner3col of corner3row) {
-            showDebug && console.log({ corner3col });
             if (corner3col >= corner4col) {
-              showDebug && console.log('⚠️  c3col too high');
               continue;
             }
 
@@ -131,37 +110,16 @@ const runTwo = () => {
             };
 
             if (c1.row < 0 || c2.row < 0) {
-              showDebug && console.log('⚠️  c1row too small');
               continue;
             }
 
             if (c1.row === c2.row && c1.col === c2.col) {
-              showDebug && console.log('⚠️  c1 and c2 same');
               continue;
             }
-
-            showDebug &&
-              console.log('04', {
-                corner4col,
-                corner3col,
-                rotation,
-                squareSide,
-                c1,
-                c2,
-              });
 
             const isC1valid = treesMap.get(c1.row)?.includes(c1.col);
             const isC2valid = treesMap.get(c2.row)?.includes(c2.col);
             if (isC1valid && isC2valid) {
-              // c4counter=${c4counter}
-              console.log(`
-🚦  ADDING SQUARE ${numSquares + 1} (rotation=${rotation})
-c1=${JSON.stringify(c1)}
-c2=${JSON.stringify(c2)}
-c3={row:${corner3rowIdx},col:${corner3col}}
-c4={row:${corner4row},col:${corner4col}})
-🏁  ADDED SQUARE ${numSquares + 1}
-`);
               numSquares++;
             }
           }
@@ -172,7 +130,7 @@ c4={row:${corner4row},col:${corner4col}})
 
   logAnswer({
     answer: numSquares,
-    expected: USE_TEST_DATA ? 196 : undefined,
+    expected: USE_TEST_DATA ? 196 : 1_110,
     partNum: 2,
     taskStartedAt,
   });
