@@ -68,3 +68,16 @@ For lint errors and formatting as you type, install the [Oxc extension](https://
 ## Committing
 
 `pnpm commit "<message>"` fixes what lint can, runs the tests with coverage, then commits and pushes the `inputs` submodule followed by this repository, both straight to `main`.
+
+## Switching machines
+
+If a day was set up on one machine but the work carried on on another, clear this machine and catch up:
+
+```bash
+pnpm discard   # stash every uncommitted change, here and in inputs
+pnpm sync      # pull the latest of this repo and inputs
+```
+
+`pnpm discard` lists everything it is about to stash, including untracked files, and only goes ahead once you type `discard`. Nothing is deleted: `git stash pop` in a repo brings its changes back, and `git stash drop` clears them for good. Ignored files such as `node_modules` are left alone. Popping after a sync can clash with files the sync brought in; git keeps the stash when that happens, and `git stash show -p --include-untracked` shows what is in it.
+
+`pnpm sync` refuses to start while anything is uncommitted. It only fast-forwards, so it stops rather than merge if this machine has commits GitHub doesn't, and it leaves `inputs` on `main` ready for `pnpm commit`. If `pnpm-lock.yaml` changed it runs `pnpm install` too.
