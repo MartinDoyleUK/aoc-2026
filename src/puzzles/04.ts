@@ -6,37 +6,67 @@ const USE_TEST_DATA = true;
 // Load data from files
 const data = getDataForPuzzle(import.meta.url);
 
+const patternMatcher = (barcode: string) => ({
+  matches: (pattern: string): boolean => {
+    const numRepeats = Math.ceil(barcode.length / pattern.length);
+    const fromPattern = pattern.repeat(numRepeats).slice(0, barcode.length);
+    let matches = true;
+
+    for (let i = 0; i < barcode.length; i++) {
+      if (barcode[i] !== '?' && barcode[i] !== fromPattern[i]) {
+        matches = false;
+        break;
+      }
+    }
+
+    console.log(
+      `Pattern "${pattern}" ${matches ? 'DOES' : 'does NOT'} match barcode "${barcode}"`,
+    );
+    return matches;
+  },
+});
+
 const getMinInstructions = (barcode: string): number => {
+  const matcher = patternMatcher(barcode);
   const allChars = barcode.split('');
-  const noQs = allChars.filter((char) => char !== '?');
-  const hasQs = allChars.length > noQs.length;
-  const lettersUsed = new Set(noQs);
-  let minInstructions = 1;
 
   // If it's only ?'s or a single letter then cost is 1 instruction
-  if (lettersUsed.size > 1) {
-    // Start with it being a pattern search
-    let pattern = barcode.slice(0, 2);
-    let patternFound = false;
-    while (!patternFound) {
-      const numRepeats = Math.ceil(barcode.length / pattern.length);
-      const fromPattern = pattern.repeat(numRepeats).slice(0, barcode.length);
-
-      if (fromPattern === barcode) {
-        patternFound = true;
-        minInstructions = pattern.length;
-      }
-
-      pattern = barcode.slice(0, pattern.length + 1);
-    }
-
-    // If there are wildcards, we need to now minimise the pattern
-    if (hasQs) {
-      // Ulp ... stuck ... thinking time ...
-    }
+  const noQs = allChars.filter((char) => char !== '?');
+  const lettersUsed = new Set(noQs);
+  if (lettersUsed.size <= 1) {
+    return 1;
   }
 
-  return minInstructions;
+  // Some kind of growing window that overwrites ?'s speculatively while it moves until it matches??
+
+  // Find the smallest unique pattern. Start by trimming the string.
+  const trimmed = barcode.replaceAll(/^\?+|\?+$/gu, '');
+  if (matcher.matches(trimmed)) {
+    return trimmed.length;
+  }
+
+  //   // Start with it being a pattern search
+  //   let pattern = barcode.slice(0, 2);
+  //   let patternFound = false;
+  //   while (!patternFound) {
+  //     const numRepeats = Math.ceil(barcode.length / pattern.length);
+  //     const fromPattern = pattern.repeat(numRepeats).slice(0, barcode.length);
+
+  //     if (fromPattern === barcode) {
+  //       patternFound = true;
+  //       minInstructions = pattern.length;
+  //     }
+
+  //     pattern = barcode.slice(0, pattern.length + 1);
+  //   }
+
+  //   // If there are wildcards, we need to now minimise the pattern
+  //   if (hasQs) {
+  //     // Ulp ... stuck ... thinking time ...
+  //   }
+  // }
+
+  return 0;
 };
 
 // Run task one
