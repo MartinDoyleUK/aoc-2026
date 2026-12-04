@@ -1,86 +1,75 @@
+// oxlint-disable no-labels
 import { getDataForPuzzle, logAnswer, parseLines } from '../utils/index.ts';
 
 // Toggle this to use test or real data
-const USE_TEST_DATA = true;
+const USE_TEST_DATA = false;
 
 // Load data from files
 const data = getDataForPuzzle(import.meta.url);
 
-const patternMatcher = (barcode: string) => ({
-  matches: (pattern: string): boolean => {
-    if (pattern === '') {
-      return false;
-    }
+// const patternMatcher = (barcode: string) => ({
+//   matches: (pattern: string): boolean => {
+//     if (pattern === '') {
+//       return false;
+//     }
 
-    const numRepeats = Math.ceil(barcode.length / pattern.length);
-    const fromPattern = pattern.repeat(numRepeats).slice(0, barcode.length);
-    let matches = true;
+//     const numRepeats = Math.ceil(barcode.length / pattern.length);
+//     const fromPattern = pattern.repeat(numRepeats).slice(0, barcode.length);
+//     let matches = true;
 
-    for (let i = 0; i < barcode.length; i++) {
-      if (barcode[i] !== '?' && barcode[i] !== fromPattern[i]) {
-        matches = false;
-        break;
+//     for (let i = 0; i < barcode.length; i++) {
+//       if (barcode[i] !== '?' && barcode[i] !== fromPattern[i]) {
+//         matches = false;
+//         break;
+//       }
+//     }
+
+//     console.log(
+//       `${matches ? '✅' : '❌'} Pattern "${pattern}" ${matches ? 'DOES' : 'does NOT'} match barcode "${barcode}"`,
+//     );
+//     return matches;
+//   },
+// });
+
+const getMinInstructions = (barcode: string): number => {
+  console.log(`
+"${barcode}"`);
+
+  // Setup the matcher
+  // const matcher = patternMatcher(barcode);
+
+  // Repeating, growing window ...
+  let patternLen = 1;
+  lengthLoop: for (; patternLen <= barcode.length; patternLen++) {
+    let testPattern = barcode.slice(0, patternLen);
+    console.log({ patternLen, testPattern });
+    for (let i = 0; i <= barcode.length; i += patternLen) {
+      const comparisonStr = barcode.slice(i, i + patternLen);
+      console.log({ i });
+      for (let j = 0; j < comparisonStr.length; j++) {
+        console.log({ j, testPattern, comparisonStr });
+        if (testPattern[j] === comparisonStr[j] || comparisonStr[j] === '?') {
+          // Carry on
+          console.log('🟢  Pattern matching so far ... keep going!');
+        } else if (testPattern[j] === '?') {
+          console.log(
+            `➕  Adding ${comparisonStr[j]} to testPattern "${testPattern}" in pos ${j}`,
+          );
+          const updatedPattern = testPattern.split('');
+          updatedPattern.splice(j, 1, comparisonStr[j]!);
+          testPattern = updatedPattern.join('');
+        } else {
+          console.log('❌  Pattern failed ... increment pattern length');
+          continue lengthLoop;
+        }
       }
     }
 
-    console.log(
-      `${matches ? '✅' : '❌'} Pattern "${pattern}" ${matches ? 'DOES' : 'does NOT'} match barcode "${barcode}"`,
-    );
-    return matches;
-  },
-});
-
-const getMinInstructions = (barcode: string): number => {
-  // Setup the matcher
-  const matcher = patternMatcher(barcode);
-
-  // Some kind of growing window that overwrites ?'s speculatively while it moves until it matches??
-  let pattern = '';
-  let qMarksBacklog = 0;
-  // oxlint-disable-next-line typescript/prefer-for-of
-  for (let i = 0; i < barcode.length; i++) {
-    const nextChar = barcode[i];
-    const isQ = nextChar === '?';
-    if (isQ) {
-      qMarksBacklog++;
-      continue;
-    } else {
-      pattern += nextChar;
-    }
-
-    if (matcher.matches(pattern)) {
-      break;
-    }
+    console.log(`✅  Pattern matches: "${testPattern}"`);
+    break;
   }
 
-  // // Find the smallest unique pattern. Start by trimming the string.
-  // const trimmed = barcode.replaceAll(/^\?+|\?+$/gu, '');
-  // if (matcher.matches(trimmed)) {
-  //   return trimmed.length;
-  // }
-
-  //   // Start with it being a pattern search
-  //   let pattern = barcode.slice(0, 2);
-  //   let patternFound = false;
-  //   while (!patternFound) {
-  //     const numRepeats = Math.ceil(barcode.length / pattern.length);
-  //     const fromPattern = pattern.repeat(numRepeats).slice(0, barcode.length);
-
-  //     if (fromPattern === barcode) {
-  //       patternFound = true;
-  //       minInstructions = pattern.length;
-  //     }
-
-  //     pattern = barcode.slice(0, pattern.length + 1);
-  //   }
-
-  //   // If there are wildcards, we need to now minimise the pattern
-  //   if (hasQs) {
-  //     // Ulp ... stuck ... thinking time ...
-  //   }
-  // }
-
-  return pattern.length;
+  return patternLen;
 };
 
 // Run task one
