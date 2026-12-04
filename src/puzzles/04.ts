@@ -8,6 +8,10 @@ const data = getDataForPuzzle(import.meta.url);
 
 const patternMatcher = (barcode: string) => ({
   matches: (pattern: string): boolean => {
+    if (pattern === '') {
+      return false;
+    }
+
     const numRepeats = Math.ceil(barcode.length / pattern.length);
     const fromPattern = pattern.repeat(numRepeats).slice(0, barcode.length);
     let matches = true;
@@ -20,30 +24,40 @@ const patternMatcher = (barcode: string) => ({
     }
 
     console.log(
-      `Pattern "${pattern}" ${matches ? 'DOES' : 'does NOT'} match barcode "${barcode}"`,
+      `${matches ? '✅' : '❌'} Pattern "${pattern}" ${matches ? 'DOES' : 'does NOT'} match barcode "${barcode}"`,
     );
     return matches;
   },
 });
 
 const getMinInstructions = (barcode: string): number => {
+  // Setup the matcher
   const matcher = patternMatcher(barcode);
-  const allChars = barcode.split('');
-
-  // If it's only ?'s or a single letter then cost is 1 instruction
-  const noQs = allChars.filter((char) => char !== '?');
-  const lettersUsed = new Set(noQs);
-  if (lettersUsed.size <= 1) {
-    return 1;
-  }
 
   // Some kind of growing window that overwrites ?'s speculatively while it moves until it matches??
+  let pattern = '';
+  let qMarksBacklog = 0;
+  // oxlint-disable-next-line typescript/prefer-for-of
+  for (let i = 0; i < barcode.length; i++) {
+    const nextChar = barcode[i];
+    const isQ = nextChar === '?';
+    if (isQ) {
+      qMarksBacklog++;
+      continue;
+    } else {
+      pattern += nextChar;
+    }
 
-  // Find the smallest unique pattern. Start by trimming the string.
-  const trimmed = barcode.replaceAll(/^\?+|\?+$/gu, '');
-  if (matcher.matches(trimmed)) {
-    return trimmed.length;
+    if (matcher.matches(pattern)) {
+      break;
+    }
   }
+
+  // // Find the smallest unique pattern. Start by trimming the string.
+  // const trimmed = barcode.replaceAll(/^\?+|\?+$/gu, '');
+  // if (matcher.matches(trimmed)) {
+  //   return trimmed.length;
+  // }
 
   //   // Start with it being a pattern search
   //   let pattern = barcode.slice(0, 2);
@@ -66,7 +80,7 @@ const getMinInstructions = (barcode: string): number => {
   //   }
   // }
 
-  return 0;
+  return pattern.length;
 };
 
 // Run task one
