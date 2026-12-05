@@ -1,7 +1,7 @@
 import { getDataForPuzzle, logAnswer, parseLines } from '../utils/index.ts';
 
 // Toggle this to use test or real data
-const USE_TEST_DATA = false;
+const USE_TEST_DATA = true;
 
 // Load data from files
 const data = getDataForPuzzle(import.meta.url);
@@ -38,6 +38,10 @@ const applyButton = (value: number, button: string): number => {
     throw new EvalError(`Invalid button found: "${button}"`);
   }
 
+  if (applied > 10_000) {
+    return value;
+  }
+
   return applied;
 };
 
@@ -55,15 +59,15 @@ const getPossibleNumbers = ({
   const possibleNumbers: number[] = [];
 
   const appliedValue = applyButton(value, nextButton);
-  const indentSize = numToPress === 2 ? 0 : numToPress === 1 ? 2 : 4;
-  console.log(
-    `${' '.repeat(indentSize)}Applying [${nextButton}] to ${value} gives ${appliedValue} (still to press = ${numToPress})`,
-  );
+  // const indentSize = numToPress === 2 ? 0 : numToPress === 1 ? 2 : 4;
+  // console.log(
+  //   `${' '.repeat(indentSize)}Applying [${nextButton}] to ${value} gives ${appliedValue} (still to press = ${numToPress})`,
+  // );
   if (!Number.isNaN(appliedValue)) {
     possibleNumbers.push(appliedValue);
   }
 
-  if (numToPress === 0) {
+  if (numToPress === 0 || (numToPress === -1 && appliedValue === value)) {
     return possibleNumbers;
   }
 
@@ -102,13 +106,6 @@ const runOne = () => {
   const deduped = new Set(possibleNumbers);
   const answer = deduped.values().reduce((prev, next) => prev + next, 0);
 
-  console.log({
-    possibleNumbers: deduped
-      .values()
-      .toArray()
-      .toSorted((a, b) => a - b),
-  });
-
   logAnswer({
     answer,
     expected: USE_TEST_DATA ? 4_268 : 25_282,
@@ -122,10 +119,34 @@ const runTwo = () => {
   const taskStartedAt = performance.now();
   const dataToUse = USE_TEST_DATA ? data.TEST2 : data.REAL2;
   const lines = parseLines(dataToUse);
+  const buttons = lines[0]!
+    .split(' ')
+    .map((buttonStr) => buttonStr.replaceAll(/^\[|\]$/gu, ''));
+
+  const possibleNumbers = [];
+  const buttonsQueue = [...buttons];
+  while (buttonsQueue.length > 0) {
+    possibleNumbers.push(
+      ...getPossibleNumbers({
+        nextButton: buttonsQueue.pop()!,
+        buttons,
+        numToPress: -1,
+      }),
+    );
+  }
+  const deduped = new Set(possibleNumbers);
+  const answer = deduped.values().reduce((prev, next) => prev + next, 0);
+
+  // console.log({
+  //   possibleNumbers: deduped
+  //     .values()
+  //     .toArray()
+  //     .toSorted((a, b) => a - b),
+  // });
 
   logAnswer({
-    answer: lines.length,
-    expected: USE_TEST_DATA ? undefined : undefined,
+    answer,
+    expected: USE_TEST_DATA ? 35_332_647 : undefined,
     partNum: 2,
     taskStartedAt,
   });
