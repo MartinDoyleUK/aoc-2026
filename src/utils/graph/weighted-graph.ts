@@ -7,6 +7,11 @@ type AddEdgeOptions = {
    * The cost of travelling along the edge (default `1`).
    */
   cost?: number;
+  // cost?: number | ((beforeCost: number, value: unknown) => number);
+  /**
+   * The "value" of a node, if there is one.
+   */
+  value?: unknown;
   /**
    * `true` makes the edge one-way, from the first node to the second. The
    * default, `false`, adds it in both directions.
