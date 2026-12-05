@@ -1,8 +1,15 @@
 // oxlint-disable no-unused-expressions
 import { getDataForPuzzle, logAnswer, parseLines } from '../utils/index.ts';
 
+// A button to be pressed
+type EnqueuedButton = {
+  button: string;
+  press: number;
+  value: number;
+};
+
 // Toggle this to use test or real data
-const USE_TEST_DATA = true;
+const USE_TEST_DATA = false;
 
 // Load data from files
 const data = getDataForPuzzle(import.meta.url);
@@ -16,9 +23,10 @@ const REGEXPS = {
   Bksp: /^bksp$/u,
 };
 
-const applyButton = (value: number, button: string): number | undefined => {
+const applyButton = (value: number, button: string): number => {
   let match: RegExpExecArray | null = null;
-  let applied = 0;
+  let applied: number;
+
   if ((match = REGEXPS.Number.exec(button))) {
     applied = Number.parseInt(`${value}${match[1]}`, 10);
   } else if ((match = REGEXPS.Multiply.exec(button))) {
@@ -38,70 +46,7 @@ const applyButton = (value: number, button: string): number | undefined => {
     throw new EvalError(`Invalid button found: "${button}"`);
   }
 
-  if (applied > 10_000) {
-    return undefined;
-  }
-
   return applied;
-};
-
-const buttonPresses = new Set<string>();
-const getPossibleNumbers = ({
-  buttons,
-  maxPresses,
-  numButtonsPressed,
-  nextButton,
-  value = 0,
-}: {
-  buttons: string[];
-  maxPresses?: number;
-  numButtonsPressed: number;
-  nextButton: string;
-  value?: number;
-}): number[] => {
-  const possibleNumbers: number[] = [];
-
-  const buttonPress = `${value}_${nextButton}`;
-  if (maxPresses === undefined && buttonPresses.has(buttonPress)) {
-    console.log(
-      `❌ Already tried pressing [${nextButton}] with value ${value}`,
-    );
-    return possibleNumbers;
-  }
-  buttonPresses.add(buttonPress);
-
-  const appliedValue = applyButton(value, nextButton);
-  // const indent = ' '.repeat(numButtonsPressed);
-  // console.log(
-  //   `${indent}Applying [${nextButton}] to ${value} gives ${appliedValue}`,
-  // );
-
-  if (appliedValue === undefined) {
-    return possibleNumbers;
-  } else {
-    possibleNumbers.push(appliedValue);
-  }
-
-  // If we've pressed our limit of buttons then stop now
-  if (maxPresses !== undefined && numButtonsPressed + 1 >= maxPresses) {
-    return possibleNumbers;
-  }
-
-  const buttonsQueue = [...buttons];
-  let nextButtonInQueue: string | undefined;
-  while ((nextButtonInQueue = buttonsQueue.shift())) {
-    possibleNumbers.push(
-      ...getPossibleNumbers({
-        buttons,
-        maxPresses,
-        numButtonsPressed: numButtonsPressed + 1,
-        nextButton: nextButtonInQueue,
-        value: appliedValue,
-      }),
-    );
-  }
-
-  return possibleNumbers;
 };
 
 // Run task one
@@ -113,27 +58,37 @@ const runOne = () => {
     .split(' ')
     .map((buttonStr) => buttonStr.replaceAll(/^\[|\]$/gu, ''));
 
-  const possibleNumbers = [];
-  const buttonsQueue = [...buttons];
-  while (buttonsQueue.length > 0) {
-    possibleNumbers.push(
-      ...getPossibleNumbers({
-        buttons,
-        maxPresses: 3,
-        numButtonsPressed: 0,
-        nextButton: buttonsQueue.pop()!,
-      }),
+  const possibleNumbers = new Set<number>();
+  const queue = buttons.slice().map<EnqueuedButton>((button) => ({
+    button,
+    press: 1,
+    value: 0,
+  }));
+  let thisButton: EnqueuedButton | undefined;
+  while ((thisButton = queue.pop())) {
+    const { button, value, press } = thisButton;
+
+    if (press > 3) {
+      continue;
+    }
+
+    // Apply the button
+    const applied = applyButton(value, button);
+    possibleNumbers.add(applied);
+
+    // Work out the next buttons to push
+    queue.push(
+      ...buttons.slice().map<EnqueuedButton>((nextButton) => ({
+        button: nextButton,
+        press: press + 1,
+        value: applied,
+      })),
     );
   }
-  const deduped = new Set(possibleNumbers);
-  const answer = deduped.values().reduce((prev, next) => prev + next, 0);
 
-  // console.log({
-  //   possibleNumbers: deduped
-  //     .values()
-  //     .toArray()
-  //     .toSorted((a, b) => a - b),
-  // });
+  const answer = possibleNumbers
+    .values()
+    .reduce((prev, next) => prev + next, 0);
 
   logAnswer({
     answer,
@@ -152,27 +107,44 @@ const runTwo = () => {
     .split(' ')
     .map((buttonStr) => buttonStr.replaceAll(/^\[|\]$/gu, ''));
 
-  buttonPresses.clear();
-  const possibleNumbers = [];
-  const buttonsQueue = [...buttons];
-  while (buttonsQueue.length > 0) {
-    possibleNumbers.push(
-      ...getPossibleNumbers({
-        buttons,
-        nextButton: buttonsQueue.pop()!,
-        numButtonsPressed: 0,
-      }),
+  const pressedButtons = new Set<string>();
+  const possibleNumbers = new Set<number>();
+  const queue = buttons.slice().map<EnqueuedButton>((button) => ({
+    button,
+    press: 1,
+    value: 0,
+  }));
+  let thisButton: EnqueuedButton | undefined;
+  while ((thisButton = queue.pop())) {
+    const { button, value, press } = thisButton;
+
+    // Store the button-press
+    const buttonPress = `${button}_${value}`;
+    if (pressedButtons.has(buttonPress)) {
+      continue;
+    }
+    pressedButtons.add(buttonPress);
+
+    // Apply the button
+    const applied = applyButton(value, button);
+    if (applied >= 10_000) {
+      continue;
+    }
+    possibleNumbers.add(applied);
+
+    // Work out the next buttons to push
+    queue.push(
+      ...buttons.slice().map<EnqueuedButton>((nextButton) => ({
+        button: nextButton,
+        press: press + 1,
+        value: applied,
+      })),
     );
   }
-  const deduped = new Set(possibleNumbers);
-  const answer = deduped.values().reduce((prev, next) => prev + next, 0);
 
-  // console.log({
-  //   possibleNumbers: deduped
-  //     .values()
-  //     .toArray()
-  //     .toSorted((a, b) => a - b),
-  // });
+  const answer = possibleNumbers
+    .values()
+    .reduce((prev, next) => prev + next, 0);
 
   logAnswer({
     answer,
