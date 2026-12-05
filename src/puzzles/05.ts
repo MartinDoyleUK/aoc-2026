@@ -1,7 +1,10 @@
+// oxlint-disable no-unused-expressions
 import { getDataForPuzzle, logAnswer, parseLines } from '../utils/index.ts';
 
 // Toggle this to use test or real data
 const USE_TEST_DATA = true;
+
+const DEBUG = false;
 
 // Load data from files
 const data = getDataForPuzzle(import.meta.url);
@@ -14,6 +17,8 @@ const REGEXPS = {
   Oct: /^oct$/u,
   Bksp: /^bksp$/u,
 };
+
+let highestButtonsPressed = 3;
 
 const applyButton = (value: number, button: string): number => {
   let match: RegExpExecArray | null = null;
@@ -38,10 +43,6 @@ const applyButton = (value: number, button: string): number => {
     throw new EvalError(`Invalid button found: "${button}"`);
   }
 
-  if (applied > 10_000) {
-    return value;
-  }
-
   return applied;
 };
 
@@ -60,24 +61,29 @@ const getPossibleNumbers = ({
 }): number[] => {
   const possibleNumbers: number[] = [];
 
+  if (numButtonsPressed > highestButtonsPressed) {
+    console.log(`New highest button presses: ${numButtonsPressed}`);
+    highestButtonsPressed = numButtonsPressed;
+  }
+
   const appliedValue = applyButton(value, nextButton);
-  console.log(
-    `${' '.repeat(numButtonsPressed)}Applying [${nextButton}] to ${value} gives ${appliedValue}`,
-  );
-  possibleNumbers.push(appliedValue);
+  const indent = ' '.repeat(numButtonsPressed);
+  if (maxPresses === undefined && appliedValue > 10_000) {
+    DEBUG &&
+      console.log(
+        `${indent}❌  Applying [${nextButton}] to ${value} gives ${appliedValue}`,
+      );
+    return possibleNumbers;
+  } else {
+    DEBUG &&
+      console.log(
+        `${indent}Applying [${nextButton}] to ${value} gives ${appliedValue}`,
+      );
+    possibleNumbers.push(appliedValue);
+  }
 
   // If we've pressed our limit of buttons then stop now
   if (maxPresses !== undefined && numButtonsPressed + 1 >= maxPresses) {
-    return possibleNumbers;
-  }
-
-  // If the button doesn't do anything, and we're not limited to three, find another path
-  if (maxPresses === undefined && appliedValue === value) {
-    return possibleNumbers;
-  }
-
-  // ESCAPE HATCH
-  if (numButtonsPressed > 5) {
     return possibleNumbers;
   }
 
