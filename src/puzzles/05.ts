@@ -148,7 +148,7 @@ const runTwo = () => {
 
   logAnswer({
     answer,
-    expected: USE_TEST_DATA ? 35_332_647 : undefined,
+    expected: USE_TEST_DATA ? 35_332_647 : 43_083_850,
     partNum: 2,
     taskStartedAt,
   });
