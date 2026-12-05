@@ -7,7 +7,6 @@ type AddEdgeOptions = {
    * The cost of travelling along the edge (default `1`).
    */
   cost?: number;
-  // cost?: number | ((beforeCost: number, value: unknown) => number);
   /**
    * The "value" of a node, if there is one.
    */
