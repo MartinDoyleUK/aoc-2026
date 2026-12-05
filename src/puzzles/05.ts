@@ -4,8 +4,6 @@ import { getDataForPuzzle, logAnswer, parseLines } from '../utils/index.ts';
 // Toggle this to use test or real data
 const USE_TEST_DATA = true;
 
-const DEBUG = false;
-
 // Load data from files
 const data = getDataForPuzzle(import.meta.url);
 
@@ -18,12 +16,9 @@ const REGEXPS = {
   Bksp: /^bksp$/u,
 };
 
-let highestButtonsPressed = 3;
-
-const applyButton = (value: number, button: string): number => {
+const applyButton = (value: number, button: string): number | undefined => {
   let match: RegExpExecArray | null = null;
   let applied = 0;
-
   if ((match = REGEXPS.Number.exec(button))) {
     applied = Number.parseInt(`${value}${match[1]}`, 10);
   } else if ((match = REGEXPS.Multiply.exec(button))) {
@@ -43,9 +38,14 @@ const applyButton = (value: number, button: string): number => {
     throw new EvalError(`Invalid button found: "${button}"`);
   }
 
+  if (applied > 10_000) {
+    return undefined;
+  }
+
   return applied;
 };
 
+const buttonPresses = new Set<string>();
 const getPossibleNumbers = ({
   buttons,
   maxPresses,
@@ -61,24 +61,24 @@ const getPossibleNumbers = ({
 }): number[] => {
   const possibleNumbers: number[] = [];
 
-  if (numButtonsPressed > highestButtonsPressed) {
-    console.log(`New highest button presses: ${numButtonsPressed}`);
-    highestButtonsPressed = numButtonsPressed;
+  const buttonPress = `${value}_${nextButton}`;
+  if (maxPresses === undefined && buttonPresses.has(buttonPress)) {
+    console.log(
+      `❌ Already tried pressing [${nextButton}] with value ${value}`,
+    );
+    return possibleNumbers;
   }
+  buttonPresses.add(buttonPress);
 
   const appliedValue = applyButton(value, nextButton);
-  const indent = ' '.repeat(numButtonsPressed);
-  if (maxPresses === undefined && appliedValue > 10_000) {
-    DEBUG &&
-      console.log(
-        `${indent}❌  Applying [${nextButton}] to ${value} gives ${appliedValue}`,
-      );
+  // const indent = ' '.repeat(numButtonsPressed);
+  // console.log(
+  //   `${indent}Applying [${nextButton}] to ${value} gives ${appliedValue}`,
+  // );
+
+  if (appliedValue === undefined) {
     return possibleNumbers;
   } else {
-    DEBUG &&
-      console.log(
-        `${indent}Applying [${nextButton}] to ${value} gives ${appliedValue}`,
-      );
     possibleNumbers.push(appliedValue);
   }
 
@@ -152,6 +152,7 @@ const runTwo = () => {
     .split(' ')
     .map((buttonStr) => buttonStr.replaceAll(/^\[|\]$/gu, ''));
 
+  buttonPresses.clear();
   const possibleNumbers = [];
   const buttonsQueue = [...buttons];
   while (buttonsQueue.length > 0) {
