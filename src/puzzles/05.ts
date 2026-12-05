@@ -47,27 +47,37 @@ const applyButton = (value: number, button: string): number => {
 
 const getPossibleNumbers = ({
   buttons,
+  maxPresses,
+  numButtonsPressed,
   nextButton,
   value = 0,
-  numToPress = 2,
 }: {
   buttons: string[];
+  maxPresses?: number;
+  numButtonsPressed: number;
   nextButton: string;
   value?: number;
-  numToPress?: number;
 }): number[] => {
   const possibleNumbers: number[] = [];
 
   const appliedValue = applyButton(value, nextButton);
-  // const indentSize = numToPress === 2 ? 0 : numToPress === 1 ? 2 : 4;
-  // console.log(
-  //   `${' '.repeat(indentSize)}Applying [${nextButton}] to ${value} gives ${appliedValue} (still to press = ${numToPress})`,
-  // );
-  if (!Number.isNaN(appliedValue)) {
-    possibleNumbers.push(appliedValue);
+  console.log(
+    `${' '.repeat(numButtonsPressed)}Applying [${nextButton}] to ${value} gives ${appliedValue}`,
+  );
+  possibleNumbers.push(appliedValue);
+
+  // If we've pressed our limit of buttons then stop now
+  if (maxPresses !== undefined && numButtonsPressed + 1 >= maxPresses) {
+    return possibleNumbers;
   }
 
-  if (numToPress === 0 || (numToPress === -1 && appliedValue === value)) {
+  // If the button doesn't do anything, and we're not limited to three, find another path
+  if (maxPresses === undefined && appliedValue === value) {
+    return possibleNumbers;
+  }
+
+  // ESCAPE HATCH
+  if (numButtonsPressed > 5) {
     return possibleNumbers;
   }
 
@@ -77,9 +87,10 @@ const getPossibleNumbers = ({
     possibleNumbers.push(
       ...getPossibleNumbers({
         buttons,
+        maxPresses,
+        numButtonsPressed: numButtonsPressed + 1,
         nextButton: nextButtonInQueue,
         value: appliedValue,
-        numToPress: numToPress - 1,
       }),
     );
   }
@@ -100,11 +111,23 @@ const runOne = () => {
   const buttonsQueue = [...buttons];
   while (buttonsQueue.length > 0) {
     possibleNumbers.push(
-      ...getPossibleNumbers({ nextButton: buttonsQueue.pop()!, buttons }),
+      ...getPossibleNumbers({
+        buttons,
+        maxPresses: 3,
+        numButtonsPressed: 0,
+        nextButton: buttonsQueue.pop()!,
+      }),
     );
   }
   const deduped = new Set(possibleNumbers);
   const answer = deduped.values().reduce((prev, next) => prev + next, 0);
+
+  // console.log({
+  //   possibleNumbers: deduped
+  //     .values()
+  //     .toArray()
+  //     .toSorted((a, b) => a - b),
+  // });
 
   logAnswer({
     answer,
@@ -128,9 +151,9 @@ const runTwo = () => {
   while (buttonsQueue.length > 0) {
     possibleNumbers.push(
       ...getPossibleNumbers({
-        nextButton: buttonsQueue.pop()!,
         buttons,
-        numToPress: -1,
+        nextButton: buttonsQueue.pop()!,
+        numButtonsPressed: 0,
       }),
     );
   }
