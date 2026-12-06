@@ -302,7 +302,7 @@ export class Grid<
         if (value === undefined) {
           rowStr += '.';
         } else {
-          rowStr += mapper ? mapper(value) : String(value);
+          rowStr += mapper ? mapper(value) : value;
         }
       }
 
