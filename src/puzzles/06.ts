@@ -62,34 +62,17 @@ const runOne = () => {
     lightToGridMap.set(light, point);
   };
 
-  const logGrid = () =>
-    console.log(`
-  Grid:
-  ${lightsGrid.toString((id) => ` ${id.toString().padStart(4, '0')} `)}
-  `);
-
-  // console.log(`Grid: ${lightsGrid.toString((id) => ` [${id}] `)}`);
-  // console.log({
-  //   lightNeighbours,
-  //   corners,
-  // });
-  // console.log('\n\n\n');
-
   // Pick one of the top-left corner's neighbours and then run along one side until we hit another corner and call it the top row. Note that we've proven everything with two neighbours is a corner, we know that three-neighbour lights directly connected to should be a side. It doesn't matter which one we use. The exception is when the light in from the side is missing a neighbour connection ... we can test if this happens with the data later. After we hit the corner, change direction and continue until we've completed all of the edges.
-
   const toVisit = [getNeighbours(topLeft)[0]!];
   let lastVisited = topLeftPoint;
   let nextToVisit: number | undefined;
   let dir: 'R' | 'D' | 'L' | 'U' = 'R';
   while ((nextToVisit = toVisit.shift())) {
-    // console.log({ nextToVisit });
     const neighboursToVisit = getNeighbours(nextToVisit).filter(
       (neighbour) => !lightToGridMap.has(neighbour),
     );
-    // console.log({ nextToVisit, neighboursToVisit });
     for (const neighbour of neighboursToVisit) {
       const numNeighbours = getNeighbours(neighbour).length;
-      // console.log({ neighbour, numNeighbours });
       if (numNeighbours === 3 || numNeighbours === 2) {
         toVisit.push(neighbour);
       }
@@ -107,7 +90,6 @@ const runOne = () => {
       lightPoint = new Point({ row: lastRow - 1, col: lastCol });
     }
     addToGrid(nextToVisit, lightPoint);
-    // console.log(`Adding ${nextToVisit} to ${lightPoint}`);
     lastVisited = lightPoint;
 
     // Once we've completed the circle, stop
@@ -116,124 +98,65 @@ const runOne = () => {
     }
 
     if (neighboursToVisit.length === 1) {
-      // console.log(`Changing dir from ${dir} ...`);
       dir = dir === 'R' ? 'D' : dir === 'D' ? 'L' : 'U';
-      // console.log(`... to ${dir}`);
     }
   }
-
-  // logGrid();
 
   // Now we have all the sides, let's run through every other light to be added, making sure we have at least two neighbours already on the grid. That gives us two candidate positions, so for each one check if one is filled so we know where to place it. If we don't have all of these conditions fulfilled yet, put it back on the queue and move to the next one. If we have three or four already on the grid, we know with certainty where this one should go.
   const lightsToAdd = lightNeighbours
     .keys()
     .toArray()
     .filter((id) => !lightToGridMap.has(id));
-  // console.log({ lightsToAdd });
   let nextLight: number | undefined;
   while ((nextLight = lightsToAdd.shift())) {
     const neighbourIds = getNeighbours(nextLight);
     const neighbourIdsOnGrid = neighbourIds.filter((neighbour) =>
       lightToGridMap.has(neighbour),
     );
-    if (lightsToAdd.length < 5) {
-      console.log('\n', {
-        nextLight,
-        neighbourIds,
-        neighbourIdsOnGrid,
-        lightsToAdd,
-      });
-    }
     let newCol: number | undefined;
     let newRow: number | undefined;
     if (neighbourIdsOnGrid.length === 4 || neighbourIdsOnGrid.length === 3) {
       newCol = Math.round(
         neighbourIdsOnGrid
           .map((neighbour) => lightToGridMap.get(neighbour)!.col)
-          .reduce((prev, next) => prev + next, 0) / 4,
+          .reduce((prev, next) => prev + next, 0) / neighbourIdsOnGrid.length,
       );
       newRow = Math.round(
         neighbourIdsOnGrid
           .map((neighbour) => lightToGridMap.get(neighbour)!.row)
-          .reduce((prev, next) => prev + next, 0) / 4,
+          .reduce((prev, next) => prev + next, 0) / neighbourIdsOnGrid.length,
       );
       addToGrid(nextLight, new Point({ col: newCol, row: newRow }));
-      // console.log(`01 Adding ${nextLight} at col=${newCol}, row=${newRow}`);
     } else if (neighbourIdsOnGrid.length === 2) {
       const [n1, n2] = neighbourIdsOnGrid as [number, number];
       const { col: n1col, row: n1row } = lightToGridMap.get(n1)!;
       const { col: n2col, row: n2row } = lightToGridMap.get(n2)!;
-      // console.log({ n1, n1col, n1row, n2, n2col, n2row });
       if (n1col === n2col || n1row === n2row) {
         newCol = Math.round((n1col + n2col) / 2);
         newRow = Math.round((n1row + n2row) / 2);
         addToGrid(nextLight, new Point({ col: newCol, row: newRow }));
-        // console.log(`02 Adding ${nextLight} at col=${newCol}, row=${newRow}`);
-        // logGrid();
       } else {
         const candidate1 = new Point({ col: n1col, row: n2row });
         const candidate2 = new Point({ col: n2col, row: n1row });
-        // console.log(`candidate1=${candidate1}, candidate2=${candidate2}`);
         if (lightsGrid.at(candidate1) === undefined) {
           addToGrid(nextLight, candidate1);
-          // console.log(`04 Adding ${nextLight} at ${candidate1}`);
-          // logGrid();
         } else {
           addToGrid(nextLight, candidate2);
-          // console.log(`05 Adding ${nextLight} at ${candidate2}`);
-          // logGrid();
         }
       }
     } else {
-      // console.log(`06 Not adding ${nextLight}`);
       lightsToAdd.push(nextLight);
     }
   }
-
-  logGrid();
 
   const squareSide = lightsGrid.numCols;
   const middleIdx = (squareSide - 1) / 2;
   const middlePoint = new Point({ col: middleIdx, row: middleIdx });
   const lightInMiddle = lightsGrid.at(middlePoint)!;
 
-  for (let i = 18; i < 21; i++) {
-    for (let j = 18; j < 21; j++) {
-      const point = new Point({ row: i, col: j });
-      console.log(`light at ${point} = ${lightsGrid.at(point)}`);
-    }
-  }
-
-  for (let i = 0; i < 3; i++) {
-    for (let j = 0; j < 3; j++) {
-      const point = new Point({ row: i, col: j });
-      console.log(`light at ${point} = ${lightsGrid.at(point)}`);
-    }
-  }
-
-  for (let i = 37; i < 40; i++) {
-    for (let j = 37; j < 40; j++) {
-      const point = new Point({ row: i, col: j });
-      console.log(`light at ${point} = ${lightsGrid.at(point)}`);
-    }
-  }
-
-  console.log(`Total num lights = ${lightNeighbours.size}`);
-  console.log(`Total lights on grid = ${lightToGridMap.size}`);
-  console.log(
-    `Grid total possible cells with side ${squareSide} = ${squareSide ** 2}`,
-  );
-
-  console.log({
-    squareSide,
-    middleIdx,
-    middlePoint: `${middlePoint}`,
-    lightInMiddle,
-  });
-
   logAnswer({
     answer: lightInMiddle,
-    expected: USE_TEST_DATA ? 6 : undefined,
+    expected: USE_TEST_DATA ? 6 : 499,
     partNum: 1,
     taskStartedAt,
   });
