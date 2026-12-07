@@ -105,15 +105,30 @@ const runTwo = () => {
     }
   }
 
+  console.log({ backrefs });
+
   const onlyRefs = new Map<string, string[]>();
   const toResolve: string[] = [];
+  const addUnresolved = (...labels: string[]) => {
+    for (const label of labels) {
+      if (!toResolve.includes(label)) {
+        toResolve.push(label);
+      }
+      console.log(`backref for ${label} is ${backrefs.get(label)}`);
+    }
+  };
+
+  // Pretending to be my own rubber duck...
+  // If I lookup a label where I do not have a "proper" instruction, I must instead deduce the value from references to that label in FROM or BETWEEN instructions. My entry point will be a single lookup for an instruction-less label, which will result in a failed instruction retrieval and a backref lookup.
+
   const lookup = (label: string): Coord | undefined => {
     const instr = instrs.get(label);
+    console.log(`lookup('${label}')`, { label, backrefs: backrefs.get(label) });
     if (!instr) {
       console.log(`No instruction found for ${label}`);
       const thisLabelBackrefs = backrefs.get(label)!;
       onlyRefs.set(label, thisLabelBackrefs);
-      toResolve.push(...thisLabelBackrefs, label);
+      addUnresolved(...thisLabelBackrefs, label);
       return undefined;
     }
 
@@ -125,12 +140,14 @@ const runTwo = () => {
     let match: RegExpMatchArray | null = null;
     if ((match = instr.match(RegExps.AT))) {
       // We have a direct location
+      console.log(`Match AT: ${instr}`);
       const { x, y } = match.groups!;
       const xNum = Number.parseInt(x!, 10);
       const yNum = Number.parseInt(y!, 10);
       coord = { x: xNum, y: yNum };
     } else if ((match = instr.match(RegExps.FROM))) {
       // We have one path to follow
+      console.log(`Match FROM: ${instr}`);
       const { fromX, fromY, fromLabel } = match.groups!;
       const fromCoord = lookup(fromLabel!);
       if (fromCoord) {
@@ -143,13 +160,14 @@ const runTwo = () => {
       }
     } else if ((match = instr.match(RegExps.BETWEEN))) {
       // We have two paths to follow
+      console.log(`Match BETWEEN: ${instr}`);
       const { label1, label2 } = match.groups!;
       const coord1 = lookup(label1!);
+      const coord2 = lookup(label2!);
       if (!coord1) {
         const currInstrs = onlyRefs.get(label1!) ?? [];
         onlyRefs.set(label1!, [...currInstrs, instr]);
       }
-      const coord2 = lookup(label2!);
       if (!coord2) {
         const currInstrs = onlyRefs.get(label2!) ?? [];
         onlyRefs.set(label2!, [...currInstrs, instr]);
@@ -169,11 +187,13 @@ const runTwo = () => {
   };
 
   // From the data: RHTC is between QNCRK and X
-  toResolve.push('X');
+  addUnresolved('X');
   let xCoord: Coord | undefined;
   let nextToResolve: string | undefined;
-  while ((nextToResolve = toResolve.shift())) {
+  let counter = 0;
+  while ((nextToResolve = toResolve.shift()) && counter++ < 20) {
     lookup(nextToResolve);
+    console.log({ toResolve });
   }
 
   // console.log({ onlyRefs, toResolve });
