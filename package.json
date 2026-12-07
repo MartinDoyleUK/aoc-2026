@@ -30,6 +30,7 @@
     "test": "vitest run",
     "=============== GIT HELPERS ===============": "",
     "commit": "pnpm lint:fix && pnpm test:coverage && ./shell/commit.sh \"$@\"",
+    "commit:noverify": "./shell/commit.sh \"$@\"",
     "discard": "./shell/discard.sh",
     "sub:init": "git submodule update --init --recursive",
     "sub:pull": "git submodule update --remote --merge",

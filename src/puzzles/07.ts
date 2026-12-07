@@ -82,11 +82,12 @@ const runTwo = () => {
   const lines = parseLines(dataToUse);
 
   const coords = new Map<string, Coord>();
-  const instrs = new Map<string, string>();
+  const instrs = new Map<string, string[]>();
   const backrefs = new Map<string, string[]>();
   for (const line of lines) {
     const [label, instr] = line.split(' is ') as [string, string];
-    instrs.set(label, instr);
+    const currInstructions = instrs.get(label) ?? [];
+    instrs.set(label, [...currInstructions, instr]);
 
     // Store the backrefs
     const fromMatch = instr.match(RegExps.FROM);
@@ -105,6 +106,14 @@ const runTwo = () => {
     }
   }
 
+  for (const [label, instructions] of instrs.entries()) {
+    if (instructions.length > 1) {
+      console.log(`label ${label} has multiple instructions:
+"${instructions.join('"\n"')}"
+`);
+    }
+  }
+
   console.log({ backrefs });
 
   const onlyRefs = new Map<string, string[]>();
@@ -119,7 +128,11 @@ const runTwo = () => {
   };
 
   // Pretending to be my own rubber duck...
-  // If I lookup a label where I do not have a "proper" instruction, I must instead deduce the value from references to that label in FROM or BETWEEN instructions. My entry point will be a single lookup for an instruction-less label, which will result in a failed instruction retrieval and a backref lookup.
+  // If I lookup a label where I do not have a "proper" instruction, I must instead deduce the value from references to that label in FROM or BETWEEN instructions. My entry point will be a single lookup for an instruction-less label, which should then look up all of its backrefs. Each of these backrefs then need to be looked up. If all of these backrefs and their instructions are resolvable, then the original lookup must be resolvable. The reality is that - initially - not all of these backrefs will have resolvable instructions. This is the loop, but it's not as simple as resolving all of the references, because once you have everything resolved, you then need to calculate the missing reference.
+  // Right. So. The steps.
+  // 1. Lookup the first desired label
+  // 2. Recurse into each of its backrefs and grab their instructions
+  // Assuming no circular references (we can hope), at some point we'll end up with
 
   const lookup = (label: string): Coord | undefined => {
     const instr = instrs.get(label);
