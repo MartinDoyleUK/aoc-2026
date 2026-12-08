@@ -11,11 +11,17 @@ const runOne = () => {
   const taskStartedAt = performance.now();
   const dataToUse = USE_TEST_DATA ? data.TEST1 : data.REAL1;
   const lines = parseLines(dataToUse);
-  const [seed, start, length] = lines.map((line) => line.split(': ')[1]!) as [
+
+  const instructions = lines.map((line) => line.split(': ')[1]!) as [
     string,
     string,
     string,
   ];
+  const seed = instructions[0];
+  const start = Number.parseInt(instructions[1], 10);
+  const length = Number.parseInt(instructions[2], 10);
+
+  const minStringLength = start + length + 1;
 
   logAnswer({
     answer: seed,
